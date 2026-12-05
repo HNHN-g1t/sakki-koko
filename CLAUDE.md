@@ -1,16 +1,17 @@
 # SAKKI-KOKO 作業メモ（Claude 向け）
 
-社会の暗記ヒーロー「サッ記マン」の **時事ネタ・高校受験編**。中学受験編 [SAKKI-JIJI](https://github.com/HNHN-g1t/sakki-jiji) の形式をそのまま引きつぎ、兄弟リポジトリ [SAKKI-MAN](https://github.com/HNHN-g1t/SAKKI-MAN)（地図クイズ・キャラ設定）と同じ配色で作る。
+社会の暗記ヒーロー「サッ記マン」の **高校受験編（地理・歴史・公民）**。中学受験編 [SAKKI-MAN](https://github.com/HNHN-g1t/SAKKI-MAN) を土台に作り直した（2026-12-05）。キャラ設定は [docs/character.md](docs/character.md)。
 
-- 対象は中学生（高校入試の社会）。中学受験編より **公民（政治・経済・国際）を深め**、用語は中学の教科書レベルで書く
-- 仕組み（ビルド・テンプレート）を中学受験編で直したら、こちらにも同じ修正を入れる
+- 対象は中学生（高校入試の社会）。用語は中学の教科書レベルで書く
+- 時事問題はいったん外した（前の時事ニュースクイズは git の履歴にある）
+- 仕組み（ビルド・テンプレート・確認テスト）を SAKKI-MAN で直したら、こちらにも同じ修正を入れる。こちらで直したものも SAKKI-MAN に返すか考える
 
 ## 公開URL（スマホで確認する場所）
 
-メインは Vercel（ユーザーがスマホで見るのはこちら。URLは Vercel のプロジェクト名で決まる）:
+メインは Vercel（ユーザーがスマホで見るのはこちら）:
 
 - 入口: https://sakki-koko.vercel.app/
-- 時事ニュースクイズ: https://sakki-koko.vercel.app/quiz/
+- 日本地図タップドリル: https://sakki-koko.vercel.app/japan-map-quiz/
 
 予備に GitHub Pages（https://hnhn-g1t.github.io/sakki-koko/）。
 
@@ -24,28 +25,33 @@ main に push すると、Vercel（`vercel.json`）と GitHub Actions（`.github
 - 確率・集計など数値が絡むものは、必ずコードを実行して結果を出す（暗算・推定で答えない）。
 - 変更したら README.md「最近の変更」の先頭に `日付 Claude：内容` を1行足す。
 - 検証が通ったら main に push まで済ませる（スマホで見られないと終わっていない）。
+- デザインの好み・却下・こだわりは ME リポジトリ（https://github.com/HNHN-g1t/ME）の「サッ記マンのデザイン趣向.md」「アプリの基本設計思想.md」にある。画面やデザインの作業の前に読む。
 
-## 時事ニュースクイズ（apps/quiz）
+## 日本地図タップドリル（apps/japan-map-quiz）
 
-- 問題は `data/questions.json`。`choices` の先頭が正解（画面では毎回まぜる）。`when`＝ニュースの時期、`exp`＝解説、`link`＝つながる教科書知識、`src`＝[SOURCES.md](apps/quiz/SOURCES.md) の出典番号、`checked`＝確かめた日、`area`＝`jp`（日本国内）か `world`（世界）、`rank`＝重要度 `S`/`A`（任意）、`tags`＝タグの配列（任意。例：`2026年愛知・名古屋大会`）
-- 出題は **日本国内のできごとを重視**。「全部まぜて」は日本国内7問・世界3問（`template.html` の `ALL_WORLD`）。問題を足すときも日本国内を多めにする
-- **時事は事実の正確さが命**。問題を足すときは必ずWebなどで公表資料を確かめ、SOURCES.md に出典を足す。速報値と確定値がちがう数字は、どちらかを明記する。確かめられないものは入れない
-- `index.html` はビルドの出力。直接編集しない。`src/template.html` と `data/questions.json` を直す
-- ビルド（Windows は `py -3`、それ以外は `python3`）。問題データの形（4択が重複なし・コースの存在など）もここで確かめる:
+詳しい仕様・座標系・はまりどころは [apps/japan-map-quiz/HANDOFF.md](apps/japan-map-quiz/HANDOFF.md)（中学受験編のときに書いたもの）。
+
+- `index.html` はビルドの出力。直接編集しない。`src/template.html` を直す
+- ビルド（Windows は `py -3`、それ以外は `python3`）:
 
   ```
-  py -3 apps/quiz/tools/build.py
+  py -3 apps/japan-map-quiz/tools/build.py
   ```
 
 - ビルドした `index.html` も必ずコミットする。忘れると Actions の「ビルド忘れチェック」で公開が止まる
-- 検証: ビルド → ブラウザで 375px 幅で開き、横にはみ出さないこと・1コース最後まで解けること・コンソールエラーなし
-- 記録は localStorage の `sakki-koko-v1`（中学受験編とは別）（コースごとの最高点・問題ごとの正誤）
+- 作り方の決まり：画面とプログラムは1つの HTML ファイル。BGM だけ別ファイル（`bgm/` の mp3 2曲）。JavaScript のライブラリは使わない（文字は Google Fonts）。記録は端末の中（localStorage の `jmq-v1`。中学受験編とはドメインがちがうので別の記録になる）。色は `:root` とダークの2か所の変数でだけ決め、文字と背景のくらべやすさは `tools/contrast.py` で確かめる
+- 確認テスト: `node apps/japan-map-quiz/tools/check.js`（全問題を正解・不正解で答える・4択の選択肢・禁則・やり直し。320/375px）。push すると GitHub Actions（`.github/workflows/check.yml`）でも走る
+- 検証: ビルド → 確認テスト → ブラウザで 375px 幅で開き、はみ出し・コンソールエラーなしを見る
+
+## タイトル画面（site/index.html）
+
+絵 `site/title-1f.webp` ＋「はじめる」で日本地図タップドリルへ。**絵の中に「〜中学受験・社会〜」の文字が入っている**ので、高校受験編の絵ができたら差し替える（`?v=` の数字も上げる）。
 
 ## ファビコン
 
-SAKKI-MAN と同じ「記」マーク。元画像は `site/favicon-source.webp`。差し替えたら `py -3 tools/build_icons.py`（Pillow が必要）で `site/` に各サイズを作り直す。
+元画像は `site/favicon-source.webp`。差し替えたら `py -3 tools/build_icons.py`（Pillow が必要）で `site/` に各サイズを作り直す。アプリのページからは `../favicon.ico` などで参照する。
 スマホはアイコンを強く覚え込むので、画像を差し替えたら `site/index.html`・`src/template.html`・`site/manifest.webmanifest` の `?v=` の数字を上げる。
 
 ## アプリを増やすとき
 
-`apps/<名前>/` に置き、`tools/build_site.py` の `APPS` と `site/index.html` のリンクに1行ずつ足す。
+`apps/<名前>/` に置き、`tools/build_site.py` の `APPS` に1行足す。入口ページは今はタイトル画面なので、アプリを増やすときは入口の作りを相談する。
