@@ -279,6 +279,12 @@ svg:not(.explore) .region-line{display:none}
 /* 目ボタン：墨の丸に黄色の目。押している間は黄色の丸に墨の目で4px沈む */
 .eye{position:absolute;right:calc(var(--s16) + env(safe-area-inset-right,0px));bottom:calc(var(--r-sheet) + var(--s32) + var(--s8));width:64px;height:64px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--on-brand);color:var(--brand);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:none;padding:0}
 .eye svg{width:34px;height:34px}
+.seam{pointer-events:none} #seamL stop,#seamR stop{stop-color:var(--sea)}
+.warp{position:absolute;top:36%;transform:translateY(-50%);width:44px;height:72px;padding:0;display:grid;place-items:center;border:var(--bw) solid var(--ink);border-radius:var(--r-btn);background:var(--brand);color:var(--on-brand);box-shadow:0 3px 0 var(--ink);cursor:pointer;touch-action:manipulation}
+.warp.w{left:calc(var(--s8) + env(safe-area-inset-left,0px))} .warp.e{right:calc(var(--s8) + env(safe-area-inset-right,0px))}
+.warp[hidden]{display:none} .warp svg{width:24px;height:24px;fill:currentColor}
+.warp:active{transform:translateY(calc(-50% + 2px))}
+.warp:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 /* 「おしてる間だけ」は押している間だけ、ボタンの上に出す */
 .eye.on .cap{display:block}
 .eye.on{background:var(--brand);color:var(--on-brand);transform:translateY(4px);box-shadow:none}
@@ -550,6 +556,10 @@ svg:not(.explore) .region-line{display:none}
   <div class="mapwrap" id="mapwrap">
     <svg id="map" class="explore" viewBox="0 0 1800 1098" preserveAspectRatio="xMidYMid meet" aria-label="世界地図">
       <g id="prefs"></g>
+      <!-- 地図のつなぎ目（西経30度。グリーンランド・南極が切れる所）：切り口の縦の線を見せず、海の色へぼかす -->
+      <defs><linearGradient id="seamL" x1="0" x2="1"><stop offset="0"/><stop offset="0.2"/><stop offset="1" stop-opacity="0"/></linearGradient>
+        <linearGradient id="seamR" x1="0" x2="1"><stop offset="0" stop-opacity="0"/><stop offset="0.8"/><stop offset="1"/></linearGradient></defs>
+      <g class="seam" aria-hidden="true"><rect x="-6" y="-200" width="36" height="1500" fill="url(#seamL)"/><rect x="1770" y="-200" width="36" height="1500" fill="url(#seamR)"/></g>
       <g id="regions"></g>
       <g id="lakes"></g>
       <defs><filter id="featSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
@@ -560,6 +570,9 @@ svg:not(.explore) .region-line{display:none}
       <g id="capPin" class="cap-pin" style="display:none"><circle class="glow2" r="22"/><circle class="glow" r="15"/><circle class="dot" r="5.5"/></g>
       <g class="tag" id="tag"></g>
     </svg>
+    <!-- 地図のはしの三角：押すと、つなぎ目の向こう側（東のはし⇔西のはし）へワープする -->
+    <button class="warp w" id="warpW" type="button" aria-label="西へワープ" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 5 12l12 9z"/></svg></button>
+    <button class="warp e" id="warpE" type="button" aria-label="東へワープ" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l12 9-12 9z"/></svg></button>
     <div class="chart" id="chart" hidden></div>
     <div class="combo" id="combo" hidden></div>
     <div class="clearmsg" id="clearmsg" hidden><span></span></div>
@@ -1187,7 +1200,15 @@ function apply() {
   zoomEls.forEach(g => g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${s})`));
   if (typeof placePin === "function") placePin();
   if (typeof pinchGuide === "function") pinchGuide();
+  // ワープの三角：拡大していて、つなぎ目（地図の東のはし・西のはし）の近くを見ているときだけ出す
+  const near = view.w < 1800 * 0.8;
+  warpE.hidden = !(near && view.x + view.w > 1800 - view.w * 0.3);
+  warpW.hidden = !(near && view.x < view.w * 0.3);
 }
+const warpE = document.getElementById("warpE"), warpW = document.getElementById("warpW");
+// 東のはし（南北アメリカの東）から東へ：地図の西のはし（ヨーロッパ・アフリカ）へ。つなぎ目が左の15%に来るように
+warpE.onclick = () => { fitToken++; setView(-view.w * 0.15, view.y, view.w); };
+warpW.onclick = () => { fitToken++; setView(1800 - view.w * 0.85, view.y, view.w); };
 function setView(x, y, w) {
   const b = box(); w = Math.max(50, Math.min(2600, w));
   view = {x, y, w, h: w * b.h / b.w}; apply();
