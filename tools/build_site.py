@@ -13,7 +13,7 @@ OUT = ROOT / "_site"
 
 # 公開パス: ビルド済み index.html のある apps/ 配下のフォルダ
 APPS = {
-    "jiji-quiz": "apps/jiji-quiz",
+    "quiz": "apps/quiz",
 }
 
 for src in APPS.values():

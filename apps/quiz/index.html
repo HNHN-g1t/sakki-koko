@@ -136,7 +136,7 @@ const COURSES = DATA.courses;
 const QS = DATA.questions;
 const PER_ROUND = 10;   // 1回に出す問題数（コースの問題がそれより少なければ全部）
 const ALL_WORLD = 3;    // 「全部まぜて」の10問のうち世界のできごとの数（残りは日本国内。日本国内を重視）
-const KEY = 'sakki-jiji-koko-v1';
+const KEY = 'sakki-koko-v1';
 
 // ---- 記録（localStorage が使えなくても遊べる）----
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {} }catch(e){ return {} } }

@@ -1,6 +1,6 @@
 """data/questions.json を src/template.html に埋めこんで index.html を作る。
 
-使い方:  python3 apps/jiji-quiz/tools/build.py   （Windows は py -3）
+使い方:  python3 apps/quiz/tools/build.py   （Windows は py -3）
 問題データの形もここで確かめる（おかしければ止まる）。
 """
 import json
@@ -44,4 +44,4 @@ js = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</"
 tpl = (APP / "src/template.html").read_text(encoding="utf-8")
 assert tpl.count("/*__DATA__*/null") == 1
 (APP / "index.html").write_text(tpl.replace("/*__DATA__*/null", js), encoding="utf-8", newline="\n")
-print(f"wrote apps/jiji-quiz/index.html（{len(data['questions'])}問・{len(cats)}コース）")
+print(f"wrote apps/quiz/index.html（{len(data['questions'])}問・{len(cats)}コース）")
