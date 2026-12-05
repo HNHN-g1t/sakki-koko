@@ -273,6 +273,8 @@ svg:not(.explore) .region-line{display:none}
 .tag{pointer-events:none}
 .tag text{font-family:var(--body);font-weight:700;fill:var(--on-strong);text-anchor:middle;dominant-baseline:central}
 .tag rect{fill:var(--ng)}
+.tag rect.ans{fill:var(--ok)}   /* 正解の国の札は緑 */
+.tag .dot{fill:var(--ink)}
 
 /* 目ボタン：墨の丸に黄色の目。押している間は黄色の丸に墨の目で4px沈む */
 .eye{position:absolute;right:calc(var(--s16) + env(safe-area-inset-right,0px));bottom:calc(var(--r-sheet) + var(--s32) + var(--s8));width:64px;height:64px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--on-brand);color:var(--brand);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:none;padding:0}
@@ -1112,15 +1114,18 @@ const gLeads = document.createElementNS(NS, "g"); gLeads.setAttribute("class", "
 const leadEl = {};
 // その国名をどこに出すか（字の大きさ fs のとき）。lead があれば引き出し線を引く
 // w・h を渡すと、その大きさの札（まちがえた国の名前の札）として置く。国名・札は画面からはみ出さないよう内側へ寄せる
-function labelPos(code, fs, text, w, h) {
+// force：国に収まっても引き出し線を引いて外に出す（正解の国の札）。flip：向きを反対にする
+function labelPos(code, fs, text, w, h, force = false, flip = false) {
   const o = PATHS.find(x => x.c === code) || {l: [0, 0], lr: [0, 0, 0, 0]}, [ax, ay] = o.l, [L, R, U, D] = o.lr || [0, 0, 0, 0];
   const tw = (text || "").length * fs + fs * 0.4, th = fs * 1.15;
   w = w || tw; h = h || th;
-  if (!text || (tw / 2 <= Math.min(L, R) * 1.1 && th / 2 <= Math.min(U, D) * 1.2)) return {x: ax, y: ay, lead: null};
-  const d = LEADER[byCode(code).iso] || [0, -1.6], n = Math.hypot(d[0], d[1]) || 1, ux = d[0] / n, uy = d[1] / n;
+  if (!text || (!force && tw / 2 <= Math.min(L, R) * 1.1 && th / 2 <= Math.min(U, D) * 1.2)) return {x: ax, y: ay, lead: null};
+  const d0 = LEADER[byCode(code).iso] || [0, -1.6], d = force ? [d0[0] + Math.sign(d0[0]) * (w / fs / 4), d0[1] + Math.sign(d0[1]) * 0.8].map(v => flip ? -v : v) : d0, n = Math.hypot(d[0], d[1]) || 1, ux = d[0] / n, uy = d[1] / n;
   let x = ax + d[0] * fs + ux * w / 2, y = ay + d[1] * fs + uy * h / 2;
   const m = fs * 0.3, cl = (v, a, b) => Math.max(a, Math.min(b, v));
-  x = cl(x, view.x + w / 2 + m, view.x + view.w - w / 2 - m); y = cl(y, view.y + h / 2 + m, view.y + view.h - h / 2 - m);
+  // 札（h を渡したとき）は、下の「つぎへ」と目のボタンにかからないよう、地図の上から68%までに収める
+  const yMax = arguments.length > 4 ? view.y + view.h * 0.68 : view.y + view.h;
+  x = cl(x, view.x + w / 2 + m, view.x + view.w - w / 2 - m); y = cl(y, view.y + h / 2 + m, yMax - h / 2 - m);
   const ex = cl(ax, x - w / 2, x + w / 2), ey = cl(ay, y - h / 2, y + h / 2);   // 線のはし：国名のふちのうち点にいちばん近い所
   return {x, y, lead: ex === ax && ey === ay ? null : [ax, ay, ex, ey]};
 }
@@ -1175,7 +1180,7 @@ function apply() {
   // 国名は画面の上でだいたい同じ大きさに（地図が広いので、日本地図ドリルより大きめの係数）
   const fs = Math.max(3, Math.min(60, view.w / 30));
   gLabels.setAttribute("font-size", fs.toFixed(1)); layoutLabels(fs);
-  gTag.setAttribute("data-fs", fs);
+  gTag.setAttribute("data-fs", fs); if (typeof tags !== "undefined" && tags.length) drawTags();
   // 虫眼鏡は画面上で同じ大きさ。広く見ている時だけ出す
   const s = view.w / box().w;
   svg.classList.toggle("zooms-off", view.w < 700);
@@ -1330,19 +1335,32 @@ const JapanMap = {
 function toFront(code) { const p = pathEl[code]; p.parentNode.appendChild(p); }
 window.JapanMap = JapanMap; window.QUIZ_TYPES = QUIZ_TYPES; window.COURSES = COURSES;
 
-function showTag(code, text) {
+// 地図の上の名前札。まちがえたとき：指した国（赤）と、正解の国（緑。いつも引き出し線つき）の2枚。
+// 地図を拡大・移動しても札の大きさが変わらないよう、表示が変わるたびに置き直す（tags にためておく）
+let tags = [];
+function showTag(code, text, cls = "") { tags.push({code, text, cls}); drawTags(); }
+function drawTags() {
   gTag.innerHTML = "";
-  const fs = +gTag.getAttribute("data-fs") * 1.1, pos = labelPos(code, fs, text, text.length * fs * 1.05 + fs, fs * 1.7);
-  const x = pos.x, y = pos.y;
-  if (pos.lead) { const [ax, ay, ex, ey] = pos.lead, l = document.createElementNS(NS, "path"); l.setAttribute("class", "lead"); l.setAttribute("d", `M${ax},${ay}L${ex},${ey}`); gTag.append(l); }
-  const w = text.length * fs * 1.05 + fs, h = fs * 1.7;
-  const r = document.createElementNS(NS, "rect");
-  r.setAttribute("x", x - w/2); r.setAttribute("y", y - h/2); r.setAttribute("width", w); r.setAttribute("height", h); r.setAttribute("rx", h/2);
-  const tx = document.createElementNS(NS, "text");
-  tx.setAttribute("x", x); tx.setAttribute("y", y); tx.setAttribute("font-size", fs); tx.textContent = text;
-  gTag.append(r, tx);
+  const fs = +gTag.getAttribute("data-fs") * 1.1, h = fs * 1.7, placed = [];
+  const hit = (a, b) => !(a[0] > b[2] || a[2] < b[0] || a[1] > b[3] || a[3] < b[1]);
+  tags.forEach(t => {
+    const w = t.text.length * fs * 1.05 + fs;
+    let pos = labelPos(t.code, fs, t.text, w, h, !!t.cls);
+    let rb = [pos.x - w / 2, pos.y - h / 2, pos.x + w / 2, pos.y + h / 2];
+    // 先に置いた札と重なるときは、反対の向きに出す
+    if (placed.some(q => hit(q, rb))) { pos = labelPos(t.code, fs, t.text, w, h, true, true); rb = [pos.x - w / 2, pos.y - h / 2, pos.x + w / 2, pos.y + h / 2]; }
+    placed.push(rb);
+    if (pos.lead) { const [ax, ay, ex, ey] = pos.lead, l = document.createElementNS(NS, "path"); l.setAttribute("class", "lead"); l.setAttribute("d", `M${ax},${ay}L${ex},${ey}`); gTag.append(l);
+      const c = document.createElementNS(NS, "circle"); c.setAttribute("class", "dot"); c.setAttribute("cx", ax); c.setAttribute("cy", ay); c.setAttribute("r", fs * 0.22); gTag.append(c); }
+    const r = document.createElementNS(NS, "rect");
+    r.setAttribute("x", pos.x - w / 2); r.setAttribute("y", pos.y - h / 2); r.setAttribute("width", w); r.setAttribute("height", h); r.setAttribute("rx", h / 2);
+    if (t.cls) r.setAttribute("class", t.cls);
+    const tx = document.createElementNS(NS, "text");
+    tx.setAttribute("x", pos.x); tx.setAttribute("y", pos.y); tx.setAttribute("font-size", fs); tx.textContent = t.text;
+    gTag.append(r, tx);
+  });
 }
-const clearTag = () => gTag.innerHTML = "";
+const clearTag = () => { tags = []; gTag.innerHTML = ""; };
 
 /* ---------- 画面 ---------- */
 // 地図の左上で表情を1秒ごとに切りかえる（同じ顔が続かないように、いまの顔以外から選ぶ）
@@ -2259,7 +2277,7 @@ function handleTap(code) {
       {kind: "tap", burst: () => { const r = pathEl[code].getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; }});
   } else {
     pathEl[code].classList.add("flash-ng"); showTag(code, p.short);
-    pathEl[ans.code].classList.add("miss");
+    pathEl[ans.code].classList.add("miss"); showTag(ans.code, ans.short, "ans");   // 正解の国にも、引き出し線と国名の札
     JapanMap.highlightPrefecture(ans.code);
     afterAnswer(false, `<div class="fb ng">${face("ng")}<div class="txt"><span class="head"><b>ざんねん</b>　<span class="nw">正解は</span> <span class="nw"><em class="ans">${rb(ans.name, ans.kana)}</em>。</span><span class="nw">キミが指したのは</span> <span class="nw">${p.name}。</span>${rankYear(q.top3)}</span>${q.top3 ? rankTable(q.top3, ans.code) : `<span class="desc">${softBreak(trimLead(q.explain, ans.name))}</span>${noteHtml(ans.code)}`}</div></div>`, {kind: "tap"});
   }
