@@ -280,9 +280,11 @@ svg:not(.explore) .region-line{display:none}
 .eye{position:absolute;right:calc(var(--s16) + env(safe-area-inset-right,0px));bottom:calc(var(--r-sheet) + var(--s32) + var(--s8));width:64px;height:64px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--on-brand);color:var(--brand);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:none;padding:0}
 .eye svg{width:34px;height:34px}
 .seam{pointer-events:none} #seamL stop,#seamR stop{stop-color:var(--sea)}
-.warp{position:absolute;top:36%;transform:translateY(-50%);width:44px;height:72px;padding:0;display:grid;place-items:center;border:var(--bw) solid var(--ink);border-radius:var(--r-btn);background:var(--brand);color:var(--on-brand);box-shadow:0 3px 0 var(--ink);cursor:pointer;touch-action:manipulation}
+.warp{position:absolute;top:calc(36% + 36px);transform:translateY(-50%);width:44px;height:72px;padding:0;display:grid;place-items:center;border:var(--bw) solid var(--ink);border-radius:var(--r-btn);background:var(--brand);color:var(--on-brand);box-shadow:0 3px 0 var(--ink);cursor:pointer;touch-action:manipulation}
 .warp.w{left:calc(var(--s8) + env(safe-area-inset-left,0px))} .warp.e{right:calc(var(--s8) + env(safe-area-inset-right,0px))}
-.warp[hidden]{display:none} .warp svg{width:24px;height:24px;fill:currentColor}
+/* 出るときは0.5秒かけてフェードイン。消えるときはすぐ */
+.warp{opacity:0;visibility:hidden;pointer-events:none}
+.warp.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .5s ease} .warp svg{width:24px;height:24px;fill:currentColor}
 .warp:active{transform:translateY(calc(-50% + 2px))}
 .warp:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 /* 「おしてる間だけ」は押している間だけ、ボタンの上に出す */
@@ -571,8 +573,8 @@ svg:not(.explore) .region-line{display:none}
       <g class="tag" id="tag"></g>
     </svg>
     <!-- 地図のはしの三角：押すと、つなぎ目の向こう側（東のはし⇔西のはし）へワープする -->
-    <button class="warp w" id="warpW" type="button" aria-label="西へワープ" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 5 12l12 9z"/></svg></button>
-    <button class="warp e" id="warpE" type="button" aria-label="東へワープ" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l12 9-12 9z"/></svg></button>
+    <button class="warp w" id="warpW" type="button" aria-label="西へワープ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 5 12l12 9z"/></svg></button>
+    <button class="warp e" id="warpE" type="button" aria-label="東へワープ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l12 9-12 9z"/></svg></button>
     <div class="chart" id="chart" hidden></div>
     <div class="combo" id="combo" hidden></div>
     <div class="clearmsg" id="clearmsg" hidden><span></span></div>
@@ -1202,8 +1204,8 @@ function apply() {
   if (typeof pinchGuide === "function") pinchGuide();
   // ワープの三角：拡大していて、つなぎ目（地図の東のはし・西のはし）の近くを見ているときだけ出す
   const near = view.w < 1800 * 0.8;
-  warpE.hidden = !(near && view.x + view.w > 1800 - view.w * 0.3);
-  warpW.hidden = !(near && view.x < view.w * 0.3);
+  warpE.classList.toggle("on", near && view.x + view.w > 1800 - view.w * 0.3);
+  warpW.classList.toggle("on", near && view.x < view.w * 0.3);
 }
 const warpE = document.getElementById("warpE"), warpW = document.getElementById("warpW");
 // 東のはし（南北アメリカの東）から東へ：地図の西のはし（ヨーロッパ・アフリカ）へ。つなぎ目が左の15%に来るように
