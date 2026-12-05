@@ -21,4 +21,5 @@
 
 ## 最近の変更
 
+- 2026-12-05 Claude：Vercel と連携（https://sakki-jiji-koko.vercel.app/）
 - 2026-12-04 Claude：リポジトリ作成。中学受験編（SAKKI-JIJI）の形式をそのまま引きつぎ（apps/・tools/build_site.py・site/・vercel.json・GitHub Pages）、時事ニュースクイズを高校受験編として用意。問題は中学受験編の82問（出典確認済み）を出発点としてコピー。記録は sakki-jiji-koko-v1 に分けた
