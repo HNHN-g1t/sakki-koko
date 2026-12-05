@@ -52,6 +52,7 @@ main に push すると、Vercel（`vercel.json`）と GitHub Actions（`.github
 日本地図ドリルの template.html を写して、データと地図の部分を入れかえたもの。作り方の決まり・ビルド・確認テストは日本地図ドリルと同じ（`python3 apps/<名前>/tools/build.py`、`node apps/<名前>/tools/check.js`）。BGM は日本地図ドリルの `bgm/` を `../japan-map-quiz/bgm/` で使う。記録は `wmq-v1`・`ckq-v1`。
 
 - 世界地図の形 `data/paths.json` は `tools/build_world.py` で作る（npm の world-atlas@2 の countries-50m.json と world-countries@5 の countries.json を引数にわたす）。地図は Natural Earth 1:50m（パブリックドメイン）、国の日本語名と州は world-countries（ODbL）。ミラー図法・中心 150°E
+- 国名は `paths.json` の `l`（国の中でふちからいちばん遠い点）に置く。`lr` はその点から左右上下のふちまでの長さで、国名が収まらないときは template.html の `LEADER` の向きに国名を出して引き出し線を引く（表にない国は上）。国を足したら、各州の画面で国名が重ならないか見る
 - 世界地図の問題（国・首都・地形・歴史の場所）は template.html の QC_RAW・CONTINENTS・TERRAIN・HISTORY。首都・歴史の印は、その国の形の内側にあるかを確認テストで見る（海に落ちたものは陸へ少し寄せて、理由をコメントに書く）
 - 公民の図 `data/paths.json` は `tools/build_figs.py` で作る（6つの図。機関＝node、矢印＝arrow。矢印の名前は矢印の向きにそって置く）。問題は template.html の CQ_RAW と ARROW_NOTES。機関・矢印の名前はいつも出す（ユーザーの希望）。「光る矢印のはたらきは？」の問題だけ、答えるまで矢印の名前を隠す（`.ask-arrow`。目のボタンはこのときだけ出る）
 

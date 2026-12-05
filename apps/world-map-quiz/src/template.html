@@ -268,7 +268,8 @@ svg:not(.explore) .region-line{display:none}
 .silo.show-labels .pref:not(.sel){visibility:visible;fill:var(--paper);stroke:var(--muted)}
 .show-labels .labels{opacity:1}
 .labels text{font-family:var(--body);font-weight:700;fill:var(--ink);stroke:var(--cream);stroke-width:3px;paint-order:stroke;vector-effect:non-scaling-stroke;text-anchor:middle;dominant-baseline:central}
-.labels text.off{display:none}
+.labels text.off,.leads path.off{display:none}
+.leads path,.tag path.lead{fill:none;stroke:var(--ink);stroke-width:1.6px;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .tag{pointer-events:none}
 .tag text{font-family:var(--body);font-weight:700;fill:var(--on-strong);text-anchor:middle;dominant-baseline:central}
 .tag rect{fill:var(--ng)}
@@ -1094,6 +1095,48 @@ PATHS.forEach(o => {
   t.setAttribute("x", o.l[0]); t.setAttribute("y", o.l[1]); t.textContent = byCode(o.c).quiz ? byCode(o.c).short : "";
   gLabels.appendChild(t); labelEl[o.c] = t;
 });
+
+/* ---------- 国名の置き方と引き出し線 ----------
+   国名は、その国の中でふちからいちばん遠い点（o.l）に置く。国名がその国に収まらないとき（細長い国・小さい国）は、
+   国名を海の側に出し、点から引き出し線を引く（ベトナムの名前がラオスにかかって分かりにくかった。2026-12-05）。
+   LEADER：国名を出す向き [横, たて]（国名の字の大きさ fs を1とした、点から国名のふちまでの長さ）。表にない国は上に出す。
+   字の大きさは見ている範囲で変わるので、収まるかどうかは表示を変えるたびに決め直す */
+const LEADER = {
+  VNM: [2.2, 1.6], PHL: [2.4, 0], THA: [-2.2, 2], MYS: [2.4, 0.4], IDN: [0, 2], KOR: [0, 1.8], SAU: [0, 0], JPN: [2.2, 0.8],
+  NLD: [-2, -1.2], GBR: [-2.2, 0], ITA: [-1.6, 1.8], NOR: [-2.2, -0.6], SWE: [2.4, 0.8], FRA: [-2.2, 0.4], ESP: [0.4, 2],
+  CIV: [-0.2, 1.8], GHA: [1.2, 3.6], NGA: [1.6, 2.2],
+  CHL: [-2.6, 0], ARG: [1.2, 3.2], COL: [-2.6, 0], CUB: [0, -1.6], PER: [-2.6, 0], MEX: [-2, 1.4],
+  FJI: [0, 1.8], NZL: [-2.6, 0], PNG: [1.2, -1.6],
+};
+const gLeads = document.createElementNS(NS, "g"); gLeads.setAttribute("class", "leads"); gLabels.prepend(gLeads);
+const leadEl = {};
+// その国名をどこに出すか（字の大きさ fs のとき）。lead があれば引き出し線を引く
+// w・h を渡すと、その大きさの札（まちがえた国の名前の札）として置く。国名・札は画面からはみ出さないよう内側へ寄せる
+function labelPos(code, fs, text, w, h) {
+  const o = PATHS.find(x => x.c === code) || {l: [0, 0], lr: [0, 0, 0, 0]}, [ax, ay] = o.l, [L, R, U, D] = o.lr || [0, 0, 0, 0];
+  const tw = (text || "").length * fs + fs * 0.4, th = fs * 1.15;
+  w = w || tw; h = h || th;
+  if (!text || (tw / 2 <= Math.min(L, R) * 1.1 && th / 2 <= Math.min(U, D) * 1.2)) return {x: ax, y: ay, lead: null};
+  const d = LEADER[byCode(code).iso] || [0, -1.6], n = Math.hypot(d[0], d[1]) || 1, ux = d[0] / n, uy = d[1] / n;
+  let x = ax + d[0] * fs + ux * w / 2, y = ay + d[1] * fs + uy * h / 2;
+  const m = fs * 0.3, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  x = cl(x, view.x + w / 2 + m, view.x + view.w - w / 2 - m); y = cl(y, view.y + h / 2 + m, view.y + view.h - h / 2 - m);
+  const ex = cl(ax, x - w / 2, x + w / 2), ey = cl(ay, y - h / 2, y + h / 2);   // 線のはし：国名のふちのうち点にいちばん近い所
+  return {x, y, lead: ex === ax && ey === ay ? null : [ax, ay, ex, ey]};
+}
+function layoutLabels(fs) {
+  PREFS.forEach(p => {
+    const t = labelEl[p.code]; if (!t.textContent) return;
+    const pos = labelPos(p.code, fs, t.textContent);
+    t.setAttribute("x", pos.x.toFixed(1)); t.setAttribute("y", pos.y.toFixed(1));
+    let l = leadEl[p.code];
+    if (!pos.lead) { if (l) l.style.display = "none"; return; }
+    if (!l) { l = leadEl[p.code] = document.createElementNS(NS, "path"); gLeads.appendChild(l); }
+    const [ax, ay, ex, ey] = pos.lead, r = fs * 0.18;
+    l.style.display = ""; l.classList.toggle("off", t.classList.contains("off"));
+    l.setAttribute("d", `M${ax},${ay}L${ex},${ey}M${ax - r},${ay}a${r},${r} 0 1 0 ${2 * r},0a${r},${r} 0 1 0 ${-2 * r},0`);
+  });
+}
 // 日本地図ドリルの雨温図・地形の図形はないので、呼ばれても何もしない
 const chartEl = document.getElementById("chart");
 const showChart = () => { chartEl.hidden = true; chartEl.innerHTML = ""; eye.hidden = false; };
@@ -1131,7 +1174,7 @@ function apply() {
   svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
   // 国名は画面の上でだいたい同じ大きさに（地図が広いので、日本地図ドリルより大きめの係数）
   const fs = Math.max(3, Math.min(60, view.w / 30));
-  gLabels.setAttribute("font-size", fs.toFixed(1));
+  gLabels.setAttribute("font-size", fs.toFixed(1)); layoutLabels(fs);
   gTag.setAttribute("data-fs", fs);
   // 虫眼鏡は画面上で同じ大きさ。広く見ている時だけ出す
   const s = view.w / box().w;
@@ -1289,8 +1332,9 @@ window.JapanMap = JapanMap; window.QUIZ_TYPES = QUIZ_TYPES; window.COURSES = COU
 
 function showTag(code, text) {
   gTag.innerHTML = "";
-  const t = labelEl[code], fs = +gTag.getAttribute("data-fs") * 1.1;
-  const x = +t.getAttribute("x"), y = +t.getAttribute("y");
+  const fs = +gTag.getAttribute("data-fs") * 1.1, pos = labelPos(code, fs, text, text.length * fs * 1.05 + fs, fs * 1.7);
+  const x = pos.x, y = pos.y;
+  if (pos.lead) { const [ax, ay, ex, ey] = pos.lead, l = document.createElementNS(NS, "path"); l.setAttribute("class", "lead"); l.setAttribute("d", `M${ax},${ay}L${ex},${ey}`); gTag.append(l); }
   const w = text.length * fs * 1.05 + fs, h = fs * 1.7;
   const r = document.createElementNS(NS, "rect");
   r.setAttribute("x", x - w/2); r.setAttribute("y", y - h/2); r.setAttribute("width", w); r.setAttribute("height", h); r.setAttribute("rx", h/2);
