@@ -14,9 +14,12 @@ OUT = ROOT / "_site"
 # 公開パス: (index.html のある apps/ 配下のフォルダ, いっしょに公開する素材フォルダ)
 APPS = {
     "japan-map-quiz": ("apps/japan-map-quiz", ("bgm", "img")),   # BGM と画像（キャラクターの顔など）
+    "world-map-quiz": ("apps/world-map-quiz", ("img",)),          # BGM は日本地図ドリルの bgm/ を使う
+    "civics-quiz": ("apps/civics-quiz", ("img",)),                # 同上
 }
 
-subprocess.run([sys.executable, str(ROOT / "apps/japan-map-quiz/tools/build.py")], check=True)
+for name, (src, _) in APPS.items():
+    subprocess.run([sys.executable, str(ROOT / src / "tools/build.py")], check=True)
 
 shutil.rmtree(OUT, ignore_errors=True)
 OUT.mkdir(exist_ok=True)   # Windows では rmtree 直後に作り直せないことがあるため

@@ -11,7 +11,10 @@
 メインは Vercel（ユーザーがスマホで見るのはこちら）:
 
 - 入口: https://sakki-koko.vercel.app/
+- ドリルをえらぶ画面: https://sakki-koko.vercel.app/menu/
 - 日本地図タップドリル: https://sakki-koko.vercel.app/japan-map-quiz/
+- 世界地図タップドリル: https://sakki-koko.vercel.app/world-map-quiz/
+- 公民図解ドリル: https://sakki-koko.vercel.app/civics-quiz/
 
 予備に GitHub Pages（https://hnhn-g1t.github.io/sakki-koko/）。
 
@@ -43,9 +46,17 @@ main に push すると、Vercel（`vercel.json`）と GitHub Actions（`.github
 - 確認テスト: `node apps/japan-map-quiz/tools/check.js`（全問題を正解・不正解で答える・4択の選択肢・禁則・やり直し。320/375px）。push すると GitHub Actions（`.github/workflows/check.yml`）でも走る
 - 検証: ビルド → 確認テスト → ブラウザで 375px 幅で開き、はみ出し・コンソールエラーなしを見る
 
+## 世界地図タップドリル（apps/world-map-quiz）・公民図解ドリル（apps/civics-quiz）
+
+日本地図ドリルの template.html を写して、データと地図の部分を入れかえたもの。作り方の決まり・ビルド・確認テストは日本地図ドリルと同じ（`python3 apps/<名前>/tools/build.py`、`node apps/<名前>/tools/check.js`）。BGM は日本地図ドリルの `bgm/` を `../japan-map-quiz/bgm/` で使う。記録は `wmq-v1`・`ckq-v1`。
+
+- 世界地図の形 `data/paths.json` は `tools/build_world.py` で作る（npm の world-atlas@2 の countries-50m.json と world-countries@5 の countries.json を引数にわたす）。地図は Natural Earth 1:50m（パブリックドメイン）、国の日本語名と州は world-countries（ODbL）。ミラー図法・中心 150°E
+- 世界地図の問題（国・首都・地形・歴史の場所）は template.html の QC_RAW・CONTINENTS・TERRAIN・HISTORY。首都・歴史の印は、その国の形の内側にあるかを確認テストで見る（海に落ちたものは陸へ少し寄せて、理由をコメントに書く）
+- 公民の図 `data/paths.json` は `tools/build_figs.py` で作る（6つの図。機関＝node、矢印＝arrow）。問題は template.html の CQ_RAW と ARROW_NOTES。4択の問題では機関の名前だけいつも出す（`.show-nodes`）
+
 ## タイトル画面（site/index.html）
 
-絵 `site/title-1f.webp`（高校受験編の絵 941×1672 の上下に地の色 #EDE9E8 の余白を184pxずつ足した 941×2040。元の絵は git の履歴 2f0f70f にある）＋「はじめる」で日本地図タップドリルへ。絵を差し替えたら、`site/index.html` の縦横比・地の色・ボタンの位置（絵の下のあいている帯）を合わせ、`?v=` の数字も上げる。
+絵 `site/title-1f.webp`（高校受験編の絵 941×1672 の上下に地の色 #EDE9E8 の余白を184pxずつ足した 941×2040。元の絵は git の履歴 2f0f70f にある）＋「はじめる」でドリルをえらぶ画面（`site/menu/index.html`）へ。絵を差し替えたら、`site/index.html` の縦横比・地の色・ボタンの位置（絵の下のあいている帯）を合わせ、`?v=` の数字も上げる。
 
 ## ファビコン
 
@@ -54,4 +65,4 @@ main に push すると、Vercel（`vercel.json`）と GitHub Actions（`.github
 
 ## アプリを増やすとき
 
-`apps/<名前>/` に置き、`tools/build_site.py` の `APPS` に1行足す。入口ページは今はタイトル画面なので、アプリを増やすときは入口の作りを相談する。
+`apps/<名前>/`（`tools/build.py` をもつ）に置き、`tools/build_site.py` の `APPS` に1行、`site/menu/index.html` にボタンを1つ、`.github/workflows/check.yml` に確認テストを1行足す。

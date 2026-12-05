@@ -1,0 +1,2274 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>サッ記マン 公民図解ドリル 高校受験編</title>
+<!-- ファビコンは公開サイトの直下（site/ から tools/build_site.py で配置）。?v= はスマホの覚え込み対策で、差し替えたら上げる -->
+<link rel="icon" href="../favicon.ico?v=2" sizes="any">
+<link rel="icon" href="../favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="icon" href="../icon-192.png?v=2" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Dela+Gothic+One&display=swap">
+<style>
+/* サッと記憶のサッ記マン：ブランド黄と墨の配色。問題画面は白を基調にし、黄色は選択・正解・主要ボタンだけに使う。
+   色はこの3か所（:root／ダーク2か所）の変数でだけ定義する。ほかの場所に色コードを書かない。
+   --brand と --on-brand はダークでも変えない（黄色の上の文字は常に墨。白やクリームの上に黄色の文字は置かない） */
+:root{
+  --brand:#FED003; --on-brand:#282727; --pin:#FF4FA3; --mount:#2FA35A; --volcano:#E53935;   /* 山地・山脈の線の緑 */
+  --tri-edge:#4A4745; --tri-shine:#FFF47E; --zero-shine:#FFF47E;   /* つぎへの三角：グレーのふちと文字（地は --brand。ダークでも同じ） */
+  --ink:#282727; --paper:#EEEDEA; --cream:#F4EBDF; --sea:#D3DDE2; --bg:#E2E1DD;   /* ライトは真っ白をやめ、目にやさしいライトグレー */
+  --muted:#5A5654; --line-soft:#C7C4C0; --off:#DAD9D5;
+  --ok:#1E7B45; --ng:#C23A2B; --on-strong:#FFFFFF; --ok-soft:#CBEBD6; --ng-soft:#F9D4CD;
+  --land-none:#C9CCCF; --tier-a:#F8F7F4; --tier-b:#F4EBDF; --tier-c:#FFF4BF; --rich:#FFE680; --rich2:#FFDA4D;
+  --display:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
+  --body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  /* 文字サイズ7段階・余白6段階・角丸 */
+  --fs12:12px; --fs14:14px; --fs16:16px; --fs20:20px; --fs28:28px; --fs40:40px; --fs56:56px;
+  --s4:4px; --s8:8px; --s12:12px; --s16:16px; --s24:24px; --s32:32px;
+  --r-btn:14px; --r-sheet:20px; --r-pill:999px; --bw:2.5px; --tap:48px;
+  --marker:.45em;   /* 県名マーカーの太さ（ダークは文字に重ならない細い下線にする） */
+  --scrim:#282727B3;   /* 暗証番号の入力のうしろを暗くする幕 */
+  --shade:#0000004D; --glow-deep:#E0A800;   /* マスター表示：黄色の文字のグレーの影／王冠の帯の濃い黄 */
+  --river:#1F6FB2;     /* 地形コースの川の線 */
+  --temp-ink:#C23A2B; --rain-ink:#1F6FB2;   /* 雨温図の「℃」（気温の線と同じ赤）と「mm」（降水量の棒と同じ青）の文字 */
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#FEF3E6; --paper:#232222; --cream:#3A3632; --sea:#26313A; --bg:#141313;
+  --muted:#C8BEB1; --line-soft:#4D4A47; --off:#2B2928;
+  --ok:#1E7B45; --ng:#C23A2B; --ok-soft:#24543A; --ng-soft:#6A2A22;
+  --land-none:#4B4B4B; --tier-a:#2F2D2B; --tier-b:#3A3632; --tier-c:#4A4227; --rich:#6B5A1C; --rich2:#7A6614;
+  --temp-ink:#FF8E80; --rain-ink:#82BDF2; --marker:4px; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#FEF3E6; --paper:#232222; --cream:#3A3632; --sea:#26313A; --bg:#141313;
+  --muted:#C8BEB1; --line-soft:#4D4A47; --off:#2B2928;
+  --ok:#1E7B45; --ng:#C23A2B; --ok-soft:#24543A; --ng-soft:#6A2A22;
+  --land-none:#4B4B4B; --tier-a:#2F2D2B; --tier-b:#3A3632; --tier-c:#4A4227; --rich:#6B5A1C; --rich2:#7A6614;
+  --temp-ink:#FF8E80; --rain-ink:#82BDF2; --marker:4px; color-scheme:dark}
+
+/* 時事ニュースクイズと同じ、ふつうのページの作り（body を overflow:hidden で固定しない）。
+   iOS 26 の Safari は、固定したページだと上の帯のぼかしが消えないため。高さは .app を 100dvh にして、ページ自体はスクロールしない */
+html,body{margin:0;min-height:100%}
+/* ページ全体の拡大（ピンチ・ダブルタップ）を止める。拡大できるのは地図だけ（svg#map は touch-action:none で自前で拡大縮小） */
+*{touch-action:pan-x pan-y}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:400;font-size:var(--fs16);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;grid-template-columns:minmax(0,1fr);max-width:900px;margin:0 auto;background:var(--paper)}
+
+/* 上の帯（白） */
+/* 上部バー：画面の上に貼りつける（position:sticky; top:0）。iOS 26 の Safari は、上に貼りついた帯があると
+   その帯の色で時計・電池の部分を塗り、ぼかしをかけない（時事ニュースクイズと同じ作り）。中身は safe-area-inset-top の下から置く */
+.top{position:sticky;top:0;z-index:4;background:var(--paper);padding-top:calc(env(safe-area-inset-top,0px) + var(--s12));padding-bottom:var(--s12);padding-left:max(var(--s16),env(safe-area-inset-left,0px));padding-right:max(var(--s16),env(safe-area-inset-right,0px));display:flex;align-items:center;gap:var(--s8);min-height:calc(72px + env(safe-area-inset-top,0px));box-sizing:border-box}
+.brand{font-family:var(--display);font-size:17px;flex:1;min-width:0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;overflow:hidden;text-overflow:ellipsis;font-family:var(--body);font-weight:700;font-size:var(--fs12);color:var(--muted)}
+.ask{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s4)}
+.ask .meta{font-size:var(--fs14);color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+/* 上部バーの見出し：1行目＝コース・ステージ名（入りきらなければ…で省略）、2行目＝何問目か／けっか */
+.top .ask{gap:0}
+.top .meta .nm{display:block;font-size:var(--fs12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .meta .num{display:block;font-size:var(--fs16);color:var(--ink);white-space:nowrap}
+.ask .q{font-family:var(--body);font-weight:700;font-size:var(--fs28);line-height:1.5}
+/* ふりがなは漢字の上（ruby） */
+.ask .q rt{font-size:min(.42em, calc(var(--fit, 1) * 1em));font-weight:700;color:var(--muted);letter-spacing:0}
+/* 正解のときの顔：問題文の「？」のすぐ右に、文字より少し大きく。ぽんと出る */
+/* 顔の箱は幅0にして、行がいっぱいでも次の行へ送られないようにする（顔は「？」の右に絵だけはみ出させる）。
+   画面の右からはみ出すときは、JS（placeQFace）で左へずらす（「？」にかぶってよい） */
+.ask .q .qface{display:inline-block;position:relative;width:0;height:1em;vertical-align:var(--face-base,-.1em)}
+/* 顔は前の1.8倍（高さ2.7em）。下は文字の底にそろえ、頭は行や問題のウインドウの上へあえて飛び出させる（行の高さは変えない） */
+.ask .q .qface img{position:absolute;left:.12em;bottom:0;height:2.7em;width:calc(2.7em * 127 / 144);transform-origin:50% 100%;animation:faceIn .35s cubic-bezier(.2,1.6,.4,1) 1}
+@keyframes faceIn{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+/* 正解の顔（国宝・世界遺産以外）：問題のウインドウのいちばん右下。大きさは「？」の右の顔と同じ（問題文の字の2.7倍） */
+.sheet .cface{position:absolute;right:max(var(--s16),env(safe-area-inset-right,0px));bottom:calc(var(--s16) + env(safe-area-inset-bottom,0px));
+  height:calc(var(--fs28) * 2.7);width:calc(var(--fs28) * 2.7 * 127 / 144);pointer-events:none;z-index:2}
+.sheet .cface img{display:block;width:100%;height:100%;transform-origin:50% 100%;animation:faceIn .35s cubic-bezier(.2,1.6,.4,1) 1}
+@media (prefers-reduced-motion:reduce){.ask .q .qface img,.sheet .cface img{animation:none}}
+/* 問題中は、飛び出した顔が切れないようウインドウの外へもはみ出せるようにする */
+.sheet.inquiz{overflow:visible}
+.ask .q.long{font-size:var(--fs20)}
+.ask .q.shout{font-family:var(--display);font-weight:400;font-size:var(--fs20)}
+/* 県名だけ黄色のマーカー線（下半分） */
+.ask .q .kb{word-break:keep-all;overflow-wrap:anywhere}
+.ask .q .kb em{white-space:nowrap}
+.ask .q em{font-style:normal;box-shadow:inset 0 calc(-1 * var(--marker)) 0 var(--brand)}
+.ask .kana{font-size:var(--fs14);color:var(--muted);font-weight:700}
+
+/* 進み具合：帯のすぐ下に画面幅いっぱい。いまの問題は背を高くする */
+.pbar{display:flex;align-items:flex-end;gap:2px;background:var(--paper);padding:0 max(var(--s16),env(safe-area-inset-right,0px)) var(--s8) max(var(--s16),env(safe-area-inset-left,0px));min-height:12px}
+.pbar:empty{min-height:0;padding-block:0}   /* 段は残す（消すとグリッドの段がずれる） */
+.pbar i{flex:1;height:6px;border-radius:var(--r-pill);background:var(--line-soft)}
+.pbar i.now{height:12px;background:var(--brand);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pbar i.ok{background:var(--ok)} .pbar i.ng{background:var(--ng)}
+.pbar i.hintd{background:repeating-linear-gradient(135deg,var(--ok) 0 3px,var(--ok-soft) 3px 6px)}
+
+/* ボタンは3種類：主要（黄色＋墨の枠＋真下の影。押すと沈む）／補助（白＋墨の枠、影なし）／最小限（文字だけ） */
+.btn,.iconbtn,.chip,.course,.choice{box-sizing:border-box;min-height:var(--tap);border:var(--bw) solid var(--ink);border-radius:var(--r-btn);background:var(--paper);color:var(--ink);font-family:var(--body);font-weight:700;cursor:pointer}
+.btn:active,.iconbtn:active,.chip:active,.course:active,.choice:active{transform:translateY(2px)}
+.btn.primary,.chip.wide{background:var(--brand);color:var(--on-brand);box-shadow:0 4px 0 var(--ink)}
+.btn.primary:active,.chip.wide:active{transform:translateY(4px);box-shadow:none}
+.pin-box .hint.bk{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+.linkbtn{border:0;background:none;color:var(--ink);font:700 var(--fs14) var(--body);text-decoration:underline;cursor:pointer;min-height:var(--tap);padding:0 var(--s4)}
+#toTitle{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;padding:0 var(--s8);line-height:1}
+#toTitle svg{width:20px;height:20px}
+#toTitle span{font-size:var(--fs12);font-weight:700}
+.btn.restart{flex:none;align-self:stretch;margin-top:var(--s4)}
+.iconbtn{flex:none;min-width:var(--tap);height:var(--tap);padding:0 var(--s12);white-space:nowrap;font-size:var(--fs14);display:grid;place-items:center}
+.iconbtn svg{width:24px;height:24px}
+/* 上部バーのボタンは少し小さめ（44px）。見出しの幅をあける */
+.top .iconbtn{min-width:44px;height:44px;padding:0 var(--s8);font-size:13px}
+.top #toTitle svg{width:18px;height:18px}
+.top #toTitle span{font-size:11px}
+/* BGM・効果音のボタン：となり合う2つを1組に（あいだのふちを共有） */
+.sndpair{display:flex;flex:none}
+.top .sndbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;min-width:46px;padding:0 4px}
+.top .sndbtn svg{width:18px;height:18px}
+.top .sndbtn span{font-size:10px;font-weight:700;margin-top:2px}
+.sndpair .sndbtn:first-child{border-radius:var(--r-btn) 0 0 var(--r-btn)}
+.sndpair .sndbtn:last-child{border-radius:0 var(--r-btn) var(--r-btn) 0;margin-left:calc(-1 * var(--bw))}
+.sndbtn.off{color:var(--muted);background:var(--off)}
+/* DBG：地図の上のまん中にうすく（押すとき・ON のときは少し濃く） */
+/* 地図の左上（海の上）：サッ記マンの7つの表情を1秒ごとにランダムに切りかえる（フェードなし）。問題を解いている間は出さない。
+   7枚はヘルメットの形で位置と大きさをそろえて書き出してあるので、切りかえても顔が動かない */
+.rotface{position:absolute;left:calc(104px - 84px * 189 / 432 + env(safe-area-inset-left,0px));top:58px;width:calc(84px * 189 / 216);height:84px;z-index:1;pointer-events:none}
+/* 顔・星メーターをまとめて入れる箱。地図の高さが足りない（背の低いスマホ）ときは、地図にかぶらないよう全体を小さくする（--smk） */
+.smwrap{position:absolute;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none;transform-origin:0 0;transform:scale(var(--smk,1))}
+/* 星メーター（ホーム・コース画面）：顔のまわりに星12個。1つの星を菱形5つに分け、全体の進み具合で黄色く点灯。下に7セグの3桁％ */
+.smeter{position:absolute;left:calc(11px + env(safe-area-inset-left,0px));top:7px;width:186px;height:186px;z-index:2;pointer-events:none;transform-origin:50% 50%;will-change:transform}
+.smeter[hidden],.sseg[hidden]{display:none}
+.smeter .st{position:absolute;width:42px;height:42px}
+.smeter .st svg,.smfx svg{display:block;overflow:visible}
+.smeter .st.full svg{filter:drop-shadow(0 0 3px #FFE600) drop-shadow(0 0 7px rgba(255,230,0,.7))}
+.smeter .glint{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;animation:smGlint .9s ease-out forwards}
+@keyframes smGlint{0%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1;transform:scale(1.15) rotate(45deg)}100%{opacity:0;transform:scale(.3) rotate(90deg)}}
+.sseg{position:absolute;left:calc(104px + env(safe-area-inset-left,0px));top:189px;transform:translateX(-50%);z-index:2;pointer-events:none;background:#2A2826;border:2px solid #282727;border-radius:9px;padding:4px 7px 4px 8px;display:flex;align-items:flex-end;gap:2px;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+.sseg svg{display:block}
+.sseg .on{fill:#FFE852;filter:drop-shadow(0 0 2px #FFD000) drop-shadow(0 0 5.2px rgba(255,200,0,1))}
+.sseg .off{fill:#45403A}
+.smfx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.smfx .flash{position:absolute;inset:0;opacity:0}
+.smfx .rays{position:absolute;width:520px;height:520px;margin:-260px 0 0 -260px;opacity:0}
+.smfx .big{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform;filter:drop-shadow(0 0 6px #FFE600) drop-shadow(0 0 18px rgba(255,220,0,.8))}
+.smfx .ptc{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px}
+.smfx .shock{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid #FFF27A;box-shadow:0 0 12px #FFE24A}
+.rotface[hidden]{display:none}
+.rotface img{display:block;width:100%;height:100%}
+/* ぜんぶの挑戦：ピンチで拡大できることを教える。指を広げる手の絵＋「かくだい」（点滅は、ぼかさず・透けさせず、パッと消えてパッと出る）。
+   ある程度拡大したら消し、最初の大きさまで戻したらまた出す（pinchGuide） */
+.pinchg{position:absolute;right:calc(var(--s16) + env(safe-area-inset-right,0px));bottom:calc(var(--r-sheet) + var(--s32) + var(--s8) + 64px + var(--s16));
+  width:76px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:2}
+.pinchg[hidden]{display:none}
+.pinchg svg{width:72px;height:69px;overflow:visible}
+/* 手：サッ記マンの白い手袋。人さし指・親指・手の甲・そでの形をまとめて、外側の線だけを1本につないで描く
+   （太い線の影の上に白い面を重ねるので、指の付け根などに区切りの線が出ない）。中の線は折り曲げた指とそで口だけ */
+.pinchg .pg-line{fill:#282727;stroke:#282727;stroke-width:6;stroke-linejoin:round}
+.pinchg .pg-glove{fill:#fff}
+.pinchg .pg-detail{fill:none;stroke:#282727;stroke-width:2.6;stroke-linecap:round}
+.pinchg .pg-arrow{fill:none;stroke:var(--brand);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+/* 人さし指と親指は、根元を支点に角度だけを開閉する（SVG の animateTransform）。矢印は指先が開く向きに沿った弧 */
+.pinchg span{font-family:var(--display);font-size:var(--fs16);color:var(--on-brand);background:var(--brand);border:var(--bw) solid var(--ink);border-radius:var(--r-pill);padding:1px 10px;white-space:nowrap;
+  animation:pgBlink 1s steps(1,end) infinite}
+@keyframes pgBlink{0%{visibility:visible}65%{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.pinchg span{animation:none}}
+.dbgdock{position:absolute;left:50%;top:var(--s8);transform:translateX(-50%);z-index:2;display:flex;gap:4px;opacity:.38}
+.dbgdock:hover,.dbgdock:has(.dbg-on){opacity:.7}
+.dbgdock .dbgbox{display:flex;gap:4px}
+.dbgdock .iconbtn{height:26px;min-height:0;min-width:44px;padding:0 8px;font-size:11px;border-width:1.5px;border-radius:8px}
+/* ダーク・ライトの切りかえボタン */
+.top .themebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;min-width:46px;padding:0 4px}
+.top .themebtn svg{width:18px;height:18px}
+.top .themebtn span{font-size:10px;font-weight:700;margin-top:2px}
+.iconbtn.dbg-on{background:var(--brand);color:var(--on-brand)}
+.dbgbox{display:contents}
+/* 上部バーの DBG・テストは小さな札を縦に重ねて、見出しの幅をあける */
+.top .dbgbox{display:flex;flex:none;flex-direction:column;justify-content:center;gap:2px}
+.top .dbgbox .iconbtn{height:21px;min-height:0;min-width:44px;padding:0 6px;font-size:11px;border-width:2px;border-radius:8px}
+/* 暗証番号の入力 */
+.pin{position:fixed;inset:0;z-index:10;background:var(--scrim);display:grid;place-items:center;padding:var(--s16)}
+.pin-box{background:var(--paper);color:var(--ink);border:var(--bw) solid var(--ink);border-radius:var(--r-sheet);padding:var(--s24);width:min(320px,100%);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:var(--s12)}
+.pin-box b{font-family:var(--display);font-weight:400;font-size:var(--fs20)}
+/* 👑マスターのお祝い：花火（.fx）がこの上に重なる */
+.celebrate{z-index:4}
+.cele-box{border-color:var(--brand);border-width:4px;box-shadow:0 0 0 4px var(--on-brand),0 0 40px var(--brand);animation:celeIn .5s cubic-bezier(.2,1.6,.4,1) 1}
+.cele-crown{font-size:72px;line-height:1;color:var(--brand);filter:drop-shadow(0 0 6px var(--brand)) drop-shadow(0 0 16px var(--brand));animation:celeCrown 1.2s ease-in-out infinite alternate}
+.cele-crown .ic{vertical-align:0}
+.nw{white-space:nowrap}
+.cele-sub{margin:0;font-weight:700;color:var(--muted);font-size:var(--fs14)}
+.pin-box b.cele-title{font-size:var(--fs28);text-align:center;background:var(--brand);color:var(--on-brand);padding:var(--s4) var(--s16);border-radius:var(--r-btn)}
+@keyframes celeIn{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes celeCrown{0%{transform:translateY(0) rotate(-6deg)}100%{transform:translateY(-6px) rotate(6deg)}}
+.pin-dots{display:flex;gap:var(--s12)}
+.pin-dots i{width:16px;height:16px;border-radius:50%;border:var(--bw) solid var(--ink)}
+.pin-dots i.on{background:var(--ink)}
+.pin-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s8);width:100%}
+.pin-keys .btn{font-size:var(--fs20);min-height:56px}
+.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-visible,.course:focus-visible,.choice:focus-visible,.linkbtn:focus-visible,.eye:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* 地図（問題中は海と陸を落ち着かせ、黄色は選択・正解表示の時だけ） */
+.mapwrap{position:relative;min-height:0;background:var(--sea)}
+svg#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+svg#map:active{cursor:grabbing}
+.pref{fill:var(--cream);stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .25s}
+/* ホーム：⓪まだの県はグレー → ①地方の3段階（A白・Bクリーム・C淡い黄）→ ②③色が濃くなる（data-lv＝正解したコースの数） */
+.explore .pref{fill:var(--land-none)}
+/* 湖（琵琶湖）：県の上に海と同じ色で重ね、輪郭を県境と同じ線で描く。タップは下の県に通す */
+.lake{fill:var(--sea);stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
+.explore .pref:not([data-lv="0"]):is([data-r="1"],[data-r="4"],[data-r="7"]){fill:var(--tier-a)}
+.explore .pref:not([data-lv="0"]):is([data-r="2"],[data-r="5"]){fill:var(--tier-b)}
+.explore .pref:not([data-lv="0"]):is([data-r="3"],[data-r="6"]){fill:var(--tier-c)}
+.explore .pref[data-lv="2"]:is([data-r]){fill:var(--rich)}
+.explore .pref:is([data-lv="3"],[data-lv="4"]):is([data-r]){fill:var(--rich2)}
+/* 地方の境目（県境の約2.5倍）。ホームだけ表示し、タップは邪魔しない */
+.region-line{fill:none;stroke:var(--ink);stroke-width:2.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
+svg:not(.explore) .region-line{display:none}
+.pref.off{fill:var(--off);stroke-opacity:.35}
+/* 状態は色だけに頼らない：選択＝黄色＋墨の太枠／正解の場所＝太枠が3回脈打って残る */
+.pref.sel{fill:var(--brand)!important;stroke-width:3px}
+.pref.ok{fill:var(--ok-soft)!important}
+.pref.miss{fill:var(--ng-soft)!important}
+.pref.flash-ok{fill:var(--ok)!important}
+.pref.flash-ng{fill:var(--ng)!important}
+.pref.reveal{stroke-width:5px;animation:pulse .4s ease-in-out 3}
+@keyframes pulse{50%{stroke-width:10px}}
+.inset{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:7 5;vector-effect:non-scaling-stroke;opacity:.8}
+/* 地形（山・河川・平野）：問題の対象の図形だけを出す。山地・山脈＝黄の太線、川＝青い線、平野＝黄の面、山＝黄の三角 */
+.feat{display:none;pointer-events:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.feat.show{display:inline}
+/* 山地・山脈は、緑の太い線で縁をぼかす（海岸線と同じ作り。ふちどりの線なし） */
+.feat.range{fill:none;stroke:var(--mount);stroke-width:16px;stroke-opacity:.9}
+.feat.river.case{stroke:var(--paper);stroke-width:8px}
+.feat.river{fill:none;stroke:var(--river);stroke-width:4px}
+/* 海流：暖流は赤、寒流は青の太い線と矢印（ぼかさない） */
+.feat.current{fill:none;stroke-width:7px;stroke-linecap:round}
+.feat.current.warm{stroke:#E53935}.feat.current.cold{stroke:#1E6FD9}
+.feat.chead{stroke:none}.feat.chead.warm{fill:#E53935}.feat.chead.cold{fill:#1E6FD9}
+.feat.peak{fill:var(--volcano);stroke:var(--ink);stroke-width:2.5px}   /* 火山（富士山もふくむ）は赤の三角 */
+/* 平野・半島・湾・台地などの「範囲」は、差し色のピンクで、ふちどりの線を付けずに縁をぼかす（SVG のぼかしフィルター #featSoft） */
+.feat.plain{fill:var(--pin);stroke:none;fill-opacity:.9}
+/* 海岸線（三陸海岸・九十九里浜など）も、ピンクの太い線で縁をぼかす（ふちどりの線なし） */
+.feat.coastline{fill:none;stroke:var(--pin);stroke-width:16px;stroke-opacity:.9}
+/* 県庁所在地の位置：ピンクの円が光る（画面上で同じ大きさ。apply() で scale をかける） */
+.cap-pin{pointer-events:none}
+.cap-pin .dot{fill:var(--pin);stroke:#fff;stroke-width:2}
+.cap-pin .glow,.cap-pin .glow2{fill:var(--pin);transform-box:fill-box;transform-origin:center}
+.cap-pin .glow{opacity:.45;animation:pinGlow 1.6s ease-out infinite}
+.cap-pin .glow2{opacity:.25;animation:pinGlow 1.6s ease-out .8s infinite}
+@keyframes pinGlow{0%{transform:scale(.4);opacity:.6}100%{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cap-pin .glow,.cap-pin .glow2{animation:none}}
+.zoom{cursor:pointer}
+.zoom circle{fill:var(--paper);stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.zoom path{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.zoom:hover circle{fill:var(--brand)}
+.zooms-off #zooms,.region-quiz #zooms{display:none}
+.labels{pointer-events:none;opacity:0;transition:opacity .12s}
+/* 県のシルエット：答えの県だけを墨のシルエットに。ほかの県・県名・地方の線・虫眼鏡・沖縄の枠・湖・印は隠す。
+   目のボタン（show-labels）を押している間だけ、まわりの県の形がうっすら浮かぶ（県名は出さない） */
+.silo .pref:not(.sel){visibility:hidden}
+.silo .pref.sel{fill:var(--ink)!important;stroke:var(--ink)}
+.silo .labels,.silo #regions,.silo #zooms,.silo #insetg,.silo #lakes,.silo .cap-pin,.silo #tag{display:none}
+.silo.show-labels .pref:not(.sel){visibility:visible;fill:var(--paper);stroke:var(--muted)}
+.show-labels .labels{opacity:1}
+.show-nodes .labels{opacity:1}
+.show-nodes:not(.show-labels) .labels text.arr{display:none}
+.pref.arrow{stroke-linejoin:miter}
+.labels text{font-family:var(--body);font-weight:700;fill:var(--ink);stroke:var(--cream);stroke-width:3px;paint-order:stroke;vector-effect:non-scaling-stroke;text-anchor:middle;dominant-baseline:central}
+.labels text.off{display:none}
+.tag{pointer-events:none}
+.tag text{font-family:var(--body);font-weight:700;fill:var(--on-strong);text-anchor:middle;dominant-baseline:central}
+.tag rect{fill:var(--ng)}
+
+/* 目ボタン：墨の丸に黄色の目。押している間は黄色の丸に墨の目で4px沈む */
+.eye{position:absolute;right:calc(var(--s16) + env(safe-area-inset-right,0px));bottom:calc(var(--r-sheet) + var(--s32) + var(--s8));width:64px;height:64px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--on-brand);color:var(--brand);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:none;padding:0}
+.eye svg{width:34px;height:34px}
+/* 「おしてる間だけ」は押している間だけ、ボタンの上に出す */
+.eye.on .cap{display:block}
+.eye.on{background:var(--brand);color:var(--on-brand);transform:translateY(4px);box-shadow:none}
+.eye .cap{display:none;position:absolute;right:0;bottom:calc(100% + 8px);font-size:var(--fs12);font-weight:700;color:var(--ink);white-space:nowrap;background:var(--paper);border:1.5px solid var(--ink);padding:1px var(--s8);border-radius:var(--r-pill)}
+.combo{position:absolute;left:50%;top:var(--s16);transform:translateX(-50%);font-family:var(--display);font-size:var(--fs20);color:var(--on-brand);background:var(--brand);border:var(--bw) solid var(--on-brand);padding:var(--s4) var(--s16);border-radius:var(--r-pill);pointer-events:none}
+.combo.pop{animation:pop .3s ease-out 1}
+/* 雨温図の札：地図の上に出す。棒＝降水量（川の青）、折れ線＝平均気温（赤） */
+.chart{position:absolute;left:50%;top:var(--s8);transform:translateX(-50%);width:min(340px,calc(100% - var(--s32)));box-sizing:border-box;background:var(--paper);color:var(--ink);border:var(--bw) solid var(--ink);border-radius:var(--r-btn);padding:var(--s8) var(--s8) var(--s4);pointer-events:none;z-index:1}
+.chart[hidden]{display:none}
+/* 雨温図の問題では、「つぎへ」の三角を左へ寄せて、雨温図の解説と比べるボタンにかぶせない（高さは同じ）。地図を使わないので目のボタンは隠す */
+.nexttri.left{left:var(--s16);transform:none}
+/* 背の低い画面（iPhone SE など）では、左の三角が解説にかからないよう雨温図を小さくする */
+@media (max-height:720px){.chart{left:auto;right:var(--s16);transform:none;width:min(240px,calc(100% - var(--s32)))}}   /* 右に寄せて、左の三角と重ならないようにする */
+.nexttri.left:active{transform:scale(.94)}
+.chart svg{display:block;width:100%;height:auto}
+.chart p{margin:0;text-align:center;font-size:var(--fs12);font-weight:700;color:var(--muted)}
+/* 雨温図の読みとり：黄色の帯（降水量）・点線の円（気温）・矢印（気温の差）・黄色の下線（年降水量）と、番号つきの説明 */
+.chart .cband{fill:var(--brand);fill-opacity:.45}
+.chart .cring{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}
+.chart .cgap{stroke:var(--ink);stroke-width:2}
+.chart .cguide{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
+.chart .carrow{fill:var(--ink)}
+.chart .cn circle{fill:var(--brand);stroke:var(--on-brand);stroke-width:1.5}
+.chart .cn text{fill:var(--on-brand);font-size:10px;font-weight:700;font-family:var(--body)}
+.chart .cunder{box-shadow:inset 0 -.5em 0 var(--brand);color:var(--ink)}
+.chart .cnum{color:var(--ink);margin-left:2px}
+.chart .cpts{margin:var(--s4) 0 0;padding:0;list-style:none;font-size:var(--fs12);line-height:1.45;color:var(--ink);font-weight:700}
+.chart .cpts li{display:flex;gap:var(--s4)}
+.chart .cpts b{flex:none;color:var(--ink)}
+.chart .cg{stroke:var(--line-soft);stroke-width:1}
+.chart .cl{fill:var(--muted);font-size:10px;font-family:var(--body)}
+.chart .cb{fill:var(--river)}
+/* 単位の文字だけ、気温＝赤・降水量＝青で図の線と棒にさりげなく合わせる */
+.chart .cut{fill:var(--temp-ink);color:var(--temp-ink);font-weight:700}
+.chart .cur{fill:var(--rain-ink);color:var(--rain-ink);font-weight:700}
+.chart .ct{fill:none;stroke:var(--ng);stroke-width:2.5;stroke-linejoin:round}
+.chart .cd{fill:var(--ng)}
+/* 雨温図のくらべる：押している間だけ、選んだ都市の雨温図を墨色・50％で重ねる */
+.chart .cwrap{position:relative}
+.chart .cover{position:absolute;inset:0;opacity:.5;display:none}
+.chart.cmp-on .cover{display:block}
+.chart .cover .cg,.chart .cover .cl{display:none}
+.chart .cover .cb{fill:var(--ink)}
+.chart .cover .ct{stroke:var(--ink);stroke-dasharray:5 3}
+.chart .cover .cd{fill:var(--ink)}
+.chart .clegend{display:none;position:absolute;left:50%;top:0;transform:translateX(-50%);margin:0;white-space:nowrap;font-size:11px;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:var(--r-pill);padding:0 var(--s8)}
+.chart.cmp-on .clegend{display:block}
+.cmpbtn{position:absolute;left:50%;transform:translateX(-50%);z-index:2;min-height:40px;padding:0 var(--s16);font-size:var(--fs14);white-space:nowrap;touch-action:none;box-shadow:0 3px 0 var(--ink)}
+.cmpbtn.on{background:var(--ink);color:var(--paper);transform:translateX(-50%) translateY(3px);box-shadow:none}
+/* 比べるボタンは雨温図の右はしにそろえる（左には「つぎへ」の三角が来る） */
+.cmpbtn.r{transform:none}
+.cmpbtn.r.on{transform:translateY(3px)}
+.eye[hidden]{display:none}
+@keyframes pop{50%{transform:translateX(-50%) scale(1.2)}}
+/* けっか画面の大きな一言：地図の真ん中に札で出す。地図は触れるように素通し */
+.clearmsg{position:absolute;inset:0 0 var(--r-sheet);display:grid;place-items:center;padding:var(--s16);pointer-events:none}
+.clearmsg[hidden]{display:none}
+.toast{position:absolute;left:50%;top:72px;transform:translateX(-50%);max-width:90%;box-sizing:border-box;background:var(--ink);color:var(--paper);font-weight:700;font-size:var(--fs14);padding:var(--s8) var(--s16);border-radius:var(--r-pill);pointer-events:none;z-index:2;text-align:center}
+.toast[hidden]{display:none}
+.clearmsg>span{max-width:min(90%,420px);text-align:center;font-family:var(--display);font-size:clamp(var(--fs20),6vw,var(--fs28));line-height:1.35;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;color:var(--on-brand);background:var(--brand);border:var(--bw) solid var(--on-brand);border-radius:var(--r-sheet);padding:var(--s16) var(--s24);box-shadow:0 6px 0 var(--on-brand);animation:clearpop .4s ease-out 1}
+@keyframes clearpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+
+/* 下のシート */
+.sheet{position:relative;z-index:1;margin-top:calc(-1 * var(--r-sheet));background:var(--paper);border-radius:var(--r-sheet) var(--r-sheet) 0 0;border-top:var(--bw) solid var(--ink);padding-block:var(--s16) calc(var(--s16) + env(safe-area-inset-bottom,0px));padding-left:max(var(--s16),env(safe-area-inset-left,0px));padding-right:max(var(--s16),env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:var(--s12);max-height:44vh;overflow-y:auto}
+.sheet.home{max-height:36vh;gap:var(--s8)}
+/* 見出しは黄色の帯にダークグレーの文字（ダークテーマでも同じ配色） */
+.sheet h2{margin:0;font-size:var(--fs14);font-weight:700;background:var(--brand);color:var(--on-brand);padding:var(--s4) var(--s12);border-radius:6px}
+.motto{margin:0;text-align:center;font-weight:700;font-size:13px;line-height:1.4;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.resetbtn{flex:none;align-self:center;min-height:40px;padding:0 var(--s24);font-size:var(--fs14);margin-top:var(--s4)}
+.btn.resetbtn .ic{margin-right:var(--s4)}
+/* つぎのステージ：1行目「つぎのステージ」、2行目「▶▶地方名」 */
+.btn.nextbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;padding:var(--s4) var(--s8)}
+.btn.nextbtn .nx{display:inline-flex;align-items:center;gap:4px;word-break:keep-all}
+.ic-next2{width:.86em;height:.72em;vertical-align:0}
+.btn.backbtn{flex:none;min-height:40px;font-size:var(--fs14);padding:0 var(--s12)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:var(--s8)}
+/* 地方・ステージのボタンで、ベストがパーフェクトのときだけ黄色（白地でも読めるよう墨の細い影。マスター！の字と同じ） */
+.chip small.perfect{color:var(--brand);text-shadow:0 1px 2px var(--shade),0 0 1px var(--shade)}
+/* ライトでは黄色が見えにくいので、グレーのふち（8方向の細い影）と、右下へずらした影で立体的に（パーフェクトのベスト・マスター！） */
+:root:not([data-theme="dark"]) .chip small.perfect,:root:not([data-theme="dark"]) .course .mastered{text-shadow:
+  -1px -1px 0 var(--tri-edge),1px -1px 0 var(--tri-edge),-1px 1px 0 var(--tri-edge),1px 1px 0 var(--tri-edge),
+  0 -1px 0 var(--tri-edge),0 1px 0 var(--tri-edge),-1px 0 0 var(--tri-edge),1px 0 0 var(--tri-edge),
+  1.2px 1.2px 0 var(--tri-edge),1.5px 1.5px 0 var(--tri-edge),1.8px 1.8px 0 var(--tri-edge)}   /* 影はふちと同じ不透明なグレー（ぼかしなし）で立体的に */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip small.perfect,:root:not([data-theme="light"]) .course .mastered{text-shadow:0 1px 2px var(--shade),0 0 1px var(--shade)}}
+.chip .cnm{word-break:keep-all;overflow-wrap:anywhere}
+.chip .cnm.tight{font-size:12px;letter-spacing:-.02em}   /* ・のない長い名前（伝統工芸品など）は1行に収める */
+.chip{font-size:var(--fs16);white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:var(--s4) var(--s8)}
+.chip small{font-size:var(--fs12);color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.chip.wide{grid-column:1/-1}
+.chip.wide small{color:var(--on-brand)}
+.chip.now{background:var(--brand);color:var(--on-brand)}
+.home .chips{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home .chip{font-size:var(--fs14);padding:2px var(--s4);overflow:hidden;white-space:normal;line-height:1.15;text-align:center}
+.home .chip.wide{grid-column:span 2}
+.home #master{grid-column:1/-1}
+.home .chips.modes{grid-template-columns:1fr 1fr}
+.home .chips.modes .chip{font-size:var(--fs16)}
+.info{display:flex;align-items:baseline;gap:var(--s8);flex-wrap:wrap;min-height:2.2em}
+.info:empty{display:none}   /* ふだんは何も出さない。地図の県をさわると県名・よみ・地方・県庁所在地を出す */
+.info .nm{font-weight:700;font-size:var(--fs20)}
+.info .sub{color:var(--muted);font-weight:700;font-size:var(--fs14)}
+.hint{color:var(--muted);font-size:var(--fs14);font-weight:700;margin:0;line-height:1.5}
+/* 答えた後：左に記号の丸（56px。次回キャラクターの顔に差し替える場所）、右に文字 */
+.fb{display:flex;align-items:center;gap:var(--s12);min-height:56px}
+.face{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:var(--fs28);color:var(--on-strong)}
+.fb.ok .face{background:var(--ok);animation:bounce .3s ease-out 1}
+.fb.ng .face{background:var(--ng)}
+@keyframes bounce{50%{transform:scale(1.2)}}
+.fb .txt{flex:1;min-width:0;line-height:1.45}
+.fb .txt b{display:block;font-weight:700;font-size:var(--fs20)}
+.fb .txt span{display:block;color:var(--muted);font-size:var(--fs14);font-weight:700}
+.fb .txt .desc,.chart .cpts .kb{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}   /* softBreak の折れ目でだけ折る */
+.fb .txt .head{display:block;color:var(--ink);font-size:var(--fs16);font-weight:700;line-height:1.5}
+.fb .txt .head b{display:inline;font-size:var(--fs20)}
+/* ふえた野菜の1〜3位の表（解説のかわり）。答えの県の行に黄色のマーカー */
+.fb .rank3{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:1px var(--s12);font-size:calc(var(--fs14) * 1.3);line-height:1.15;font-weight:700;color:var(--ink)}   /* 正解の名前を大きくした分、3位まで1画面に入るよう少し小さく（2026-11-23） */
+.fb .rank3 li{display:contents}
+@media (max-height:720px){.fb .rank3{font-size:calc(var(--fs14) * 1.1)}}
+@media (max-height:600px){.fb .rank3{font-size:var(--fs14);line-height:1.1}.fb .txt em.ans{font-size:1.45em}}   /* とても背の低い画面（iPhone SE 第1世代など） */   /* 背の低い画面では、ざんねんの2行の文と表が画面に収まるよう少し小さく */
+.fb .txt .rank3y{display:inline;margin-left:var(--s4);white-space:nowrap;font-size:var(--fs12);color:var(--muted);font-weight:700}
+.fb .rank3 b{display:grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--cream);color:var(--ink);font-family:var(--display);font-weight:400;font-size:.85em}
+.fb .rank3 span{display:block;justify-self:start;color:var(--ink);font-size:inherit}
+.fb .rank3 em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.fb .rank3 li.hit span{box-shadow:inset 0 -.45em 0 var(--brand)}
+.fb .txt .head span{display:inline;color:var(--ink);font-size:inherit}
+/* 禁則・改行のための折り返さないまとまり（.nw）は、どこでも行の中にならべる（ブロックにしない） */
+.fb .txt span.nw,.fb .txt span span{display:inline;color:inherit;font-size:inherit;font-weight:inherit}
+.fb .txt .head em{font-style:normal;box-shadow:inset 0 calc(-1 * var(--marker)) 0 var(--brand)}
+/* 答えの名前（正解のとき・ざんねんのときの「正解は〇〇」）は、文字とふりがなを1.7倍にして、黄色の下線（2026-11-22） */
+.fb .txt em.ans{font-size:1.7em;line-height:1.35;font-style:normal;box-shadow:inset 0 calc(-1 * var(--marker)) 0 var(--brand)}
+.fb .txt .head em.ans{display:inline}
+.fb .txt .desc{margin-top:var(--s4)}
+.row{display:flex;gap:var(--s8);flex-wrap:wrap}
+.btn{flex:1 1 140px;font-size:var(--fs16);padding:0 var(--s12)}
+.score{display:flex;align-items:baseline;gap:var(--s12);flex-wrap:wrap}
+.score .big{font-family:var(--display);font-size:var(--fs40);line-height:1;font-variant-numeric:tabular-nums}
+.score .big small{font-size:var(--fs20)}
+.score .msg{font-weight:700;font-size:var(--fs16)}
+.misslist{display:flex;gap:var(--s8);flex-wrap:wrap}
+.misslist span{background:var(--ng-soft);color:var(--ink);border-radius:var(--r-pill);padding:2px var(--s12);font-weight:700;font-size:var(--fs14)}
+/* モード・コース */
+.modebar{display:flex;align-items:center;gap:var(--s8);flex-wrap:wrap}
+.badge{background:var(--brand);color:var(--on-brand);border-radius:var(--r-pill);padding:2px var(--s12);font-weight:700;font-size:var(--fs14)}
+.courses{display:grid;gap:var(--s8)}
+.course{display:flex;align-items:center;gap:var(--s12);text-align:left;min-height:56px;font-size:var(--fs16);padding:var(--s8) var(--s12)}
+.course .no{flex:none;width:32px;height:32px;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:400;font-size:var(--fs14)}
+.course>span{flex:1;min-width:0}
+.course small{display:block;color:var(--muted);font-weight:700;font-size:var(--fs12)}
+/* コース名のよこに、マスター！と同じように1行で「クリアしたステージ数 / 全部」（正解した問題数 / 全部）。文字の大きさはコース名と同じ（2026-11-22） */
+.course small.cfrac{display:inline;font-size:inherit;margin-left:var(--s8);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 👑マスター済みのコース名の横：キーカラーの黄色。白地でも読めるよう墨の細いふちどりをつける */
+/* 👑マスター済みのコース：名前の先頭に王冠（黄色・ふわっと発光）、名前の横に「マスター！」（黄色・グレーの影） */
+.course .crown{display:inline-block;width:1.15em;height:1.15em;margin-right:var(--s4);vertical-align:-.18em;overflow:visible;
+  filter:drop-shadow(0 0 2px var(--brand)) drop-shadow(0 0 6px var(--brand))}
+.course .crown .cr-body{fill:var(--brand)}
+.course .crown .cr-band{fill:var(--glow-deep)}
+.course .crown .cr-gem{fill:var(--paper)}
+.course .mastered{font-style:normal;font-size:inherit;font-weight:700;color:var(--brand);margin-left:var(--s8);white-space:nowrap;text-shadow:0 1px 2px var(--shade),0 0 1px var(--shade)}
+/* マスター！のコースだけ、行の右はしに超笑顔 */
+.course .mface{flex:none;height:44px;width:auto;margin:-4px -2px -4px 0}
+/* 苦手だけドリル：ピンクの線の行。番号の丸のかわりにくり返しの印 */
+.course.weakbtn{border-color:var(--pin);box-shadow:0 0 0 1px var(--pin)}
+.course.weakbtn .no{background:var(--pin);color:#fff}
+.course.weakbtn .no .ic{width:18px;height:18px}
+.weaknote{margin:0;font-size:var(--fs12);font-weight:700;color:var(--muted)}
+.course.done .no{background:var(--ok);color:var(--on-strong)}
+.course:disabled{opacity:.5;cursor:default}
+/* まだクリアが0のコース・まだ挑戦していないステージ（新しく開いたものもふくむ）：
+   画面に入ったときに一度だけ花火（burst）を出し、そのあとは黄色い発光をずっとゆっくり明滅させて目立たせる */
+.course.fresh,.chip.fresh{border-color:var(--brand);animation:freshGlow 1.6s ease-in-out infinite alternate}
+.chip.wide.fresh{border-color:var(--ink)}
+@keyframes freshGlow{
+  from{box-shadow:0 0 0 1px var(--brand),0 0 4px 1px var(--brand)}
+  to{box-shadow:0 0 0 2px var(--brand),0 0 16px 4px var(--brand)}}
+.chip.wide.fresh{animation-name:freshGlowWide}
+@keyframes freshGlowWide{
+  from{box-shadow:0 4px 0 var(--ink),0 0 4px 1px var(--brand)}
+  to{box-shadow:0 4px 0 var(--ink),0 0 18px 5px var(--brand)}}
+/* まだ一度も挑戦していないステージ：「つぎへ」の三角と同じキラッ（太・細2本のななめの帯。ぼかさず、くっきり）が、
+   角丸の中いっぱいを文字の上もふくめて左から右へ横切る。帯は加算（plus-lighter）で重ねて光らせる。テンポは「つぎへ」の2倍（0.865秒） */
+.chip.zero,.course.fresh{position:relative;overflow:hidden;isolation:isolate}
+/* コース一覧で、まだクリアが0のコース（新しく開いたものもふくむ）も同じキラッを横切らせる */
+.chip.zero::after,.course.fresh::after{content:"";position:absolute;top:-50%;bottom:-50%;left:0;right:0;z-index:2;pointer-events:none;
+  background:linear-gradient(114deg,transparent 0 calc(50% - 26px),var(--zero-shine) calc(50% - 26px) calc(50% - 6px),transparent calc(50% - 6px) calc(50% + 4px),var(--zero-shine) calc(50% + 4px) calc(50% + 11px),transparent calc(50% + 11px));
+  mix-blend-mode:screen;mix-blend-mode:plus-lighter;transform:translateX(-100%);animation:chipShine .865s cubic-bezier(.25,.1,.4,1) infinite}
+/* 帯はチップの左の外から出て、すぐ右の外へ抜ける（左はしで止まって見えない）。抜けたあとは外で待つ。
+   帯を描く疑似要素は角を丸めず、上下にはみ出させておく（帯の端がチップの中で切れないように）。切りぬくのはチップの角丸（overflow:hidden）だけ */
+/* コース一覧の帯は、ステージのチップの半分の速さ（2026-11-22） */
+.course.fresh::after{animation-duration:1.73s}
+@keyframes chipShine{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.chip.zero::after,.course.fresh::after{animation:none;display:none}}
+@media (prefers-reduced-motion:reduce){.course.fresh,.chip.fresh{animation:none;box-shadow:0 0 0 2px var(--brand),0 0 10px 2px var(--brand)}}
+.rules{margin:0;padding-left:1.2em;font-size:var(--fs14);color:var(--muted);font-weight:700;line-height:1.5}
+/* アイコン：文字と同じ大きさ。王冠はキーカラーの黄色に墨の細いふち（白地でも見える） */
+.ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.16em;fill:currentColor;flex:none}
+.ic-crown{color:var(--brand);stroke:var(--on-brand);stroke-width:1.2;stroke-linejoin:round;paint-order:stroke;margin-right:2px}
+.ic-crown .ic-gem{fill:var(--paper);stroke:none}
+.medal .ic-crown,.clearmsg .ic-crown{color:currentColor;stroke:none}
+.medal .ic-crown .ic-gem{fill:var(--ok)}
+.clearmsg .ic-crown .ic-gem{fill:var(--brand)}
+.btn .ic-back,.btn .ic-refresh{margin-right:var(--s4)}
+.face .ic{width:60%;height:60%;vertical-align:0}
+.medal{display:inline-flex;align-items:center;gap:2px;background:var(--ok);color:var(--on-strong);border-radius:var(--r-pill);padding:2px var(--s12);font-weight:700;font-size:var(--fs14)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:var(--s8)}
+/* 問題の下の枠（qslot）は、答える前と後で高さを変えない。答えたら同じ枠の中を「左：選択肢／右：正誤とつぎへ」にする */
+.qslot{height:136px;box-sizing:border-box}
+.qslot.tap{height:140px}
+.qslot .choices{height:100%;grid-auto-rows:1fr}
+.ansrow{display:grid;grid-template-columns:1fr 1fr;gap:var(--s8);height:100%}
+.ansrow.tap{grid-template-columns:1fr}
+.ansrow .fb{gap:var(--s8)}
+.ansrow .fb .face{width:36px;height:36px;font-size:18px}
+.ansrow .fb .txt b{font-size:var(--fs16)}
+.ansrow .fb .txt .head{font-size:var(--fs14)}
+.ansrow .fb .txt .head b{font-size:var(--fs16)}
+.ansrow .fb .txt .desc{font-size:13px;line-height:1.45}
+.ansrow .choices{gap:var(--s4)}
+.ansrow .choice{min-height:0;font-size:var(--fs16);padding:2px var(--s4)}
+.ansside{display:flex;flex-direction:column;gap:var(--s8);min-height:0}
+.ansside .fb{flex:1;min-height:0;overflow-y:auto;align-items:flex-start}
+.ansside .fb .txt{line-height:1.4}
+.ansside .fb .txt b{font-size:var(--fs16)}
+.ansside .fb .txt .head{font-size:var(--fs14)}
+.ansside .fb .txt .head b{font-size:var(--fs16)}
+.ansside .fb .face{width:32px;height:32px;font-size:var(--fs16)}
+.ansside .btn{flex:none;min-height:44px}
+.ansrow.tap .ansside{gap:0}
+.ansrow.tap .fbcol{min-height:0;overflow-y:auto}
+.ansrow.tap .fbcol .fb{align-items:flex-start}
+.ansrow.tap .nextcol .btn{height:100%;width:100%;padding:0}
+/* 正解の花火（canvas を画面にかぶせる。さわれない） */
+/* つぎへの三角（地図の上・問題文ウインドウのすぐ上・まん中） */
+.nexttri{position:absolute;left:50%;bottom:calc(var(--r-sheet) + var(--s8));transform:translateX(-50%);width:105px;height:119px;padding:0;border:0;background:none;cursor:pointer;z-index:3;
+  pointer-events:none;-webkit-tap-highlight-color:transparent}
+.nexttri .hit{fill:transparent;pointer-events:all;cursor:pointer}
+.nexttri svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nexttri .tri-fill{fill:var(--brand)}   /* 地は不透明な黄色（半透明・点滅はやめた） */
+.nexttri .tri-line{fill:none;stroke:var(--tri-edge);stroke-width:6;stroke-linejoin:round}
+.nexttri .shine rect{fill:var(--tri-shine);shape-rendering:crispEdges}   /* ぼかさず、くっきりした帯 */
+.nexttri .shine{animation:triShine 1.73s cubic-bezier(.25,.1,.4,1) infinite}
+.nexttri span{position:absolute;left:0;width:66%;top:50%;transform:translateY(-50%);text-align:center;font:700 19px/1 var(--body);color:var(--tri-edge);
+  white-space:nowrap;padding-left:6px;pointer-events:none}
+.nexttri:active{transform:translateX(-50%) scale(.94)}
+/* キラッ：帯が左から右へ横切ったあと、少し間をあけてくり返す */
+/* 帯は三角の左の外から出てすぐ右の外へ抜ける（左はしに見えたまま止まらない）。抜けたあとは外で待つ */
+@keyframes triShine{0%{transform:translateX(-12px)}55%,100%{transform:translateX(140px)}}
+@media (prefers-reduced-motion:reduce){.nexttri .shine{animation:none;transform:translateX(60px)}}
+.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.choice{min-height:64px;font-size:var(--fs20);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:var(--s4) var(--s8);line-height:1.2}
+.nw{white-space:nowrap}
+.choice .cname{display:block;text-align:center}
+.choice .cname.long{font-size:.85em}   /* 「・」のない7文字以上の名前（四日市ぜんそく など）は少し小さくして1行に */
+.choice .paren{display:block;font-size:.7em;line-height:1.2}
+/* 4択の名前は言葉の途中で折らない（・のあとだけ）。答えたあとの小さいボタンでは字を小さくして収める */
+.choice{word-break:keep-all;overflow-wrap:anywhere}
+.ansrow .choice{font-size:12px;padding:2px}
+.choice small{font-size:var(--fs12);color:var(--muted);font-weight:700}
+.choice rt,.fb rt{font-size:min(.5em, calc(var(--fit, 1) * 1em));color:var(--muted);font-weight:700}
+.choice.right rt,.choice.wrong rt{color:var(--on-strong)}
+.choice:disabled{cursor:default}
+.choice.right{background:var(--ok);border-color:var(--ok);color:var(--on-strong)} .choice.right small{color:var(--on-strong)}
+.choice.wrong{background:var(--ng);border-color:var(--ng);color:var(--on-strong)} .choice.wrong small{color:var(--on-strong)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app" id="app">
+  <header class="top" id="top"></header>
+  <div class="pbar" id="pbar" aria-hidden="true"></div>
+  <div class="mapwrap" id="mapwrap">
+    <svg id="map" class="explore" viewBox="-20 -20 2040 1340" preserveAspectRatio="xMidYMid meet" aria-label="公民の図">
+      <g id="prefs"></g>
+      <g id="regions"></g>
+      <g id="lakes"></g>
+      <defs><filter id="featSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+      <g id="terrain"></g>
+      <g id="insetg"></g>
+      <g class="labels" id="labels"></g>
+      <g id="zooms"></g>
+      <g id="capPin" class="cap-pin" style="display:none"><circle class="glow2" r="22"/><circle class="glow" r="15"/><circle class="dot" r="5.5"/></g>
+      <g class="tag" id="tag"></g>
+    </svg>
+    <div class="chart" id="chart" hidden></div>
+    <div class="combo" id="combo" hidden></div>
+    <div class="clearmsg" id="clearmsg" hidden><span></span></div>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <div class="smwrap" id="smwrap">
+    <div class="rotface" id="rotface" aria-hidden="true"><img alt=""></div>
+      <div class="smeter" id="smeter" aria-hidden="true" hidden></div>
+      <div class="sseg" id="sseg" role="img" hidden></div>
+    </div>
+    <div class="pinchg" id="pinchg" aria-hidden="true" hidden>
+      <svg viewBox="0 0 100 96" aria-hidden="true">
+        <defs>
+          <g id="pgHand">
+            <g transform="translate(54 40)"><g><rect x="-38" y="-6.5" width="44" height="13" rx="6.5"/><animateTransform attributeName="transform" type="rotate" values="-8;-8;28;28" keyTimes="0;.15;.55;1" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1" calcMode="spline" dur="1.4s" repeatCount="indefinite" additive="sum"/></g></g>
+            <g transform="translate(56 60)"><g><rect x="-30" y="-6.5" width="36" height="13" rx="6.5"/><animateTransform attributeName="transform" type="rotate" values="6;6;-30;-30" keyTimes="0;.15;.55;1" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1" calcMode="spline" dur="1.4s" repeatCount="indefinite" additive="sum"/></g></g>
+            <path d="M46,38 C52,24 70,18 82,25 C93,32 95,52 91,66 C87,79 72,85 58,81 C48,78 43,68 46,56 Z"/>
+            <rect x="83" y="40" width="15" height="40" rx="6" transform="rotate(-14 90 60)"/>
+          </g>
+        </defs>
+        <path class="pg-arrow" d="M11.3 22.8 A46 46 0 0 1 22.0 6.9M20.6 13.8 L22.0 6.9 L15.1 8.1"/>
+        <path class="pg-arrow" d="M22.8 84.1 A41 41 0 0 0 34.3 94.8M27.3 95.1 L34.3 94.8 L31.5 88.4"/>
+        <use href="#pgHand" class="pg-line"/>
+        <use href="#pgHand" class="pg-glove"/>
+        <path class="pg-detail" d="M49,40 C56,31 67,30 73,35M56,31 C62,25 71,25 77,30M83,38 C80,52 81,68 85,80"/>
+      </svg>
+      <span>かくだい</span>
+    </div>
+    <div class="dbgdock" id="dbgdock"></div>
+    <button class="eye" id="eye" type="button" aria-label="押している間だけ名前を表示">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+      <span class="cap">おしてる間だけ</span>
+    </button>
+  </div>
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+</div>
+
+<script>
+/* 図のデータ：tools/build_figs.py が data/paths.json に書き出す（三権分立・国会・地方自治・経済の循環・国際連合・人権の6枚）。
+   1枚の大きな板（横2000×縦1300）に 600×600 の図を3列×2段にならべてある。図の中の「機関・権利」（角丸の四角）と「矢印」が、
+   日本地図ドリルの「県」にあたる（タップする・黄色で示す） */
+const FIGS = {"items":[{"id":"kokkai","kind":"node","tile":0,"name":"国会","kana":"こっかい","d":"M216.0,32.0H384.0A16,16 0 0 1 400.0,48.0V92.0A16,16 0 0 1 384.0,108.0H216.0A16,16 0 0 1 200.0,92.0V48.0A16,16 0 0 1 216.0,32.0Z","b":[200.0,32.0,400.0,108.0],"l":[300,70],"c":1},{"id":"naikaku","kind":"node","tile":0,"name":"内閣","kana":"ないかく","d":"M26.0,492.0H174.0A16,16 0 0 1 190.0,508.0V552.0A16,16 0 0 1 174.0,568.0H26.0A16,16 0 0 1 10.0,552.0V508.0A16,16 0 0 1 26.0,492.0Z","b":[10.0,492.0,190.0,568.0],"l":[100,530],"c":2},{"id":"saiban","kind":"node","tile":0,"name":"裁判所","kana":"さいばんしょ","d":"M426.0,492.0H574.0A16,16 0 0 1 590.0,508.0V552.0A16,16 0 0 1 574.0,568.0H426.0A16,16 0 0 1 410.0,552.0V508.0A16,16 0 0 1 426.0,492.0Z","b":[410.0,492.0,590.0,568.0],"l":[500,530],"c":3},{"id":"kokumin","kind":"node","tile":0,"name":"国民","kana":"こくみん","d":"M256.0,302.0H344.0A16,16 0 0 1 360.0,318.0V342.0A16,16 0 0 1 344.0,358.0H256.0A16,16 0 0 1 240.0,342.0V318.0A16,16 0 0 1 256.0,302.0Z","b":[240.0,302.0,360.0,358.0],"l":[300,330],"c":4},{"id":"a_shimei","kind":"arrow","tile":0,"name":"内閣総理大臣の指名","kana":"ないかくそうりだいじんのしめい","d":"M198.6,115.1L44.4,455.4L37.1,452.1L40.0,482.0L64.4,464.5L57.1,461.2L211.4,120.9Z","b":[37.1,115.1,211.4,482],"l":[122.5,300.0],"c":5},{"id":"a_fushinnin","kind":"arrow","tile":0,"name":"内閣不信任の決議","kana":"ないかくふしんにんのけつぎ","d":"M233.6,115.3L88.7,455.3L81.4,452.2L85.0,482.0L109.0,464.0L101.6,460.8L246.4,120.7Z","b":[81.4,115.3,246.4,482],"l":[162.5,300.0],"c":6},{"id":"a_kaisan","kind":"arrow","tile":0,"name":"衆議院の解散","kana":"しゅうぎいんのかいさん","d":"M136.5,484.6L271.9,144.7L279.3,147.7L275.0,118.0L251.4,136.6L258.9,139.6L123.5,479.4Z","b":[123.5,118,279.3,484.6],"l":[202.5,300.0],"c":7},{"id":"a_dangai","kind":"arrow","tile":0,"name":"弾劾裁判所の設置","kana":"だんがいさいばんしょのせっち","d":"M353.6,120.7L498.4,460.8L491.0,464.0L515.0,482.0L518.6,452.2L511.3,455.3L366.4,115.3Z","b":[353.6,115.3,518.6,482],"l":[437.5,300.0],"c":8},{"id":"a_iken","kind":"arrow","tile":0,"name":"法律の違憲審査","kana":"ほうりつのいけんしんさ","d":"M476.5,479.4L338.3,139.4L345.7,136.4L322.0,118.0L317.9,147.7L325.3,144.7L463.5,484.6Z","b":[317.9,118,476.5,484.6],"l":[396.0,300.0],"c":9},{"id":"a_chokan","kind":"arrow","tile":0,"name":"最高裁判所長官の指名","kana":"さいこうさいばんしょちょうかんのしめい","d":"M198.0,521.0L376.0,521.0L376.0,529.0L402.0,514.0L376.0,499.0L376.0,507.0L198.0,507.0Z","b":[198.0,499.0,402,529.0],"l":[300.0,514.0],"c":10},{"id":"a_gyosei","kind":"arrow","tile":0,"name":"命令・処分の違憲審査","kana":"めいれい・しょぶんのいけんしんさ","d":"M402.0,541.0L224.0,541.0L224.0,533.0L198.0,548.0L224.0,563.0L224.0,555.0L402.0,555.0Z","b":[198,533.0,402.0,563.0],"l":[300.0,548.0],"c":11},{"id":"a_senkyo","kind":"arrow","tile":0,"name":"選挙","kana":"せんきょ","d":"M307.0,296.0L307.0,142.0L315.0,142.0L300.0,116.0L285.0,142.0L293.0,142.0L293.0,296.0Z","b":[285.0,116,315.0,296.0],"l":[300.0,206.0],"c":12},{"id":"a_yoron","kind":"arrow","tile":0,"name":"世論","kana":"よろん","d":"M246.1,360.3L183.0,460.3L176.2,456.0L175.0,486.0L201.6,472.0L194.8,467.7L257.9,367.7Z","b":[175,360.3,257.9,486],"l":[213.5,425.0],"c":13},{"id":"a_shinsa","kind":"arrow","tile":0,"name":"国民審査","kana":"こくみんしんさ","d":"M342.1,367.7L405.2,467.7L398.4,472.0L425.0,486.0L423.8,456.0L417.0,460.3L353.9,360.3Z","b":[342.1,360.3,425,486],"l":[386.5,425.0],"c":14},{"id":"shugiin","kind":"node","tile":1,"name":"衆議院","kana":"しゅうぎいん","d":"M766.0,100.0H964.0A16,16 0 0 1 980.0,116.0V384.0A16,16 0 0 1 964.0,400.0H766.0A16,16 0 0 1 750.0,384.0V116.0A16,16 0 0 1 766.0,100.0Z","b":[750.0,100.0,980.0,400.0],"l":[865,250],"c":15},{"id":"sangiin","kind":"node","tile":1,"name":"参議院","kana":"さんぎいん","d":"M1036.0,100.0H1234.0A16,16 0 0 1 1250.0,116.0V384.0A16,16 0 0 1 1234.0,400.0H1036.0A16,16 0 0 1 1020.0,384.0V116.0A16,16 0 0 1 1036.0,100.0Z","b":[1020.0,100.0,1250.0,400.0],"l":[1135,250],"c":16},{"id":"ryoin","kind":"node","tile":1,"name":"両院協議会","kana":"りょういんきょうぎかい","d":"M886.0,485.0H1114.0A16,16 0 0 1 1130.0,501.0V539.0A16,16 0 0 1 1114.0,555.0H886.0A16,16 0 0 1 870.0,539.0V501.0A16,16 0 0 1 886.0,485.0Z","b":[870.0,485.0,1130.0,555.0],"l":[1000,520],"c":17},{"id":"shucho","kind":"node","tile":2,"name":"首長","kana":"しゅちょう","d":"M1431.0,42.0H1589.0A16,16 0 0 1 1605.0,58.0V102.0A16,16 0 0 1 1589.0,118.0H1431.0A16,16 0 0 1 1415.0,102.0V58.0A16,16 0 0 1 1431.0,42.0Z","b":[1415.0,42.0,1605.0,118.0],"l":[1510,80],"c":18},{"id":"gikai","kind":"node","tile":2,"name":"地方議会","kana":"ちほうぎかい","d":"M1811.0,42.0H1969.0A16,16 0 0 1 1985.0,58.0V102.0A16,16 0 0 1 1969.0,118.0H1811.0A16,16 0 0 1 1795.0,102.0V58.0A16,16 0 0 1 1811.0,42.0Z","b":[1795.0,42.0,1985.0,118.0],"l":[1890,80],"c":19},{"id":"senkan","kind":"node","tile":2,"name":"選挙管理委員会","kana":"せんきょかんりいいんかい","d":"M1611.0,199.0H1789.0A16,16 0 0 1 1805.0,215.0V245.0A16,16 0 0 1 1789.0,261.0H1611.0A16,16 0 0 1 1595.0,245.0V215.0A16,16 0 0 1 1611.0,199.0Z","b":[1595.0,199.0,1805.0,261.0],"l":[1700,230],"c":20},{"id":"kansa","kind":"node","tile":2,"name":"監査委員","kana":"かんさいいん","d":"M1636.0,314.0H1764.0A16,16 0 0 1 1780.0,330.0V360.0A16,16 0 0 1 1764.0,376.0H1636.0A16,16 0 0 1 1620.0,360.0V330.0A16,16 0 0 1 1636.0,314.0Z","b":[1620.0,314.0,1780.0,376.0],"l":[1700,345],"c":21},{"id":"jumin","kind":"node","tile":2,"name":"住民","kana":"じゅうみん","d":"M1606.0,492.0H1794.0A16,16 0 0 1 1810.0,508.0V552.0A16,16 0 0 1 1794.0,568.0H1606.0A16,16 0 0 1 1590.0,552.0V508.0A16,16 0 0 1 1606.0,492.0Z","b":[1590.0,492.0,1810.0,568.0],"l":[1700,530],"c":22},{"id":"a_l_kaisan","kind":"arrow","tile":2,"name":"議会の解散","kana":"ぎかいのかいさん","d":"M1610.0,69.0L1764.0,69.0L1764.0,77.0L1790.0,62.0L1764.0,47.0L1764.0,55.0L1610.0,55.0Z","b":[1610.0,47.0,1790,77.0],"l":[1700.0,62.0],"c":23},{"id":"a_l_fushinnin","kind":"arrow","tile":2,"name":"不信任の議決","kana":"ふしんにんのぎけつ","d":"M1790.0,91.0L1636.0,91.0L1636.0,83.0L1610.0,98.0L1636.0,113.0L1636.0,105.0L1790.0,105.0Z","b":[1610,83.0,1790.0,113.0],"l":[1700.0,98.0],"c":24},{"id":"a_l_chiji","kind":"arrow","tile":2,"name":"首長の選挙","kana":"しゅちょうのせんきょ","d":"M1621.7,486.1L1523.9,145.1L1531.6,142.9L1510.0,122.0L1502.8,151.1L1510.4,148.9L1608.3,489.9Z","b":[1502.8,122,1621.7,489.9],"l":[1562.5,305.0],"c":25},{"id":"a_l_giin","kind":"arrow","tile":2,"name":"議員の選挙","kana":"ぎいんのせんきょ","d":"M1791.7,489.9L1889.6,148.9L1897.2,151.1L1890.0,122.0L1868.4,142.9L1876.1,145.1L1778.3,486.1Z","b":[1778.3,122,1897.2,489.9],"l":[1837.5,305.0],"c":26},{"id":"seifu","kind":"node","tile":3,"name":"政府","kana":"せいふ","d":"M226.0,740.0H374.0A16,16 0 0 1 390.0,756.0V804.0A16,16 0 0 1 374.0,820.0H226.0A16,16 0 0 1 210.0,804.0V756.0A16,16 0 0 1 226.0,740.0Z","b":[210.0,740.0,390.0,820.0],"l":[300,780],"c":27},{"id":"kakei","kind":"node","tile":3,"name":"家計","kana":"かけい","d":"M26.0,1164.0H164.0A16,16 0 0 1 180.0,1180.0V1264.0A16,16 0 0 1 164.0,1280.0H26.0A16,16 0 0 1 10.0,1264.0V1180.0A16,16 0 0 1 26.0,1164.0Z","b":[10.0,1164.0,180.0,1280.0],"l":[95,1222],"c":28},{"id":"kigyo","kind":"node","tile":3,"name":"企業","kana":"きぎょう","d":"M436.0,1164.0H574.0A16,16 0 0 1 590.0,1180.0V1264.0A16,16 0 0 1 574.0,1280.0H436.0A16,16 0 0 1 420.0,1264.0V1180.0A16,16 0 0 1 436.0,1164.0Z","b":[420.0,1164.0,590.0,1280.0],"l":[505,1222],"c":29},{"id":"a_zei_k","kind":"arrow","tile":3,"name":"税金（所得税など）","kana":"ぜいきん（しょとくぜいなど）","d":"M121.6,1162.4L235.6,850.8L243.1,853.6L238.0,824.0L215.0,843.3L222.5,846.0L108.4,1157.6Z","b":[108.4,824,243.1,1162.4],"l":[176.5,992.0],"c":30},{"id":"a_shakai","kind":"arrow","tile":3,"name":"社会保障","kana":"しゃかいほしょう","d":"M193.5,821.5L74.7,1133.2L67.2,1130.4L72.0,1160.0L95.3,1141.0L87.8,1138.2L206.5,826.5Z","b":[67.2,821.5,206.5,1160],"l":[136.0,992.0],"c":31},{"id":"a_zei_c","kind":"arrow","tile":3,"name":"法人税","kana":"ほうじんぜい","d":"M491.6,1157.6L377.5,846.0L385.0,843.3L362.0,824.0L356.9,853.6L364.4,850.8L478.4,1162.4Z","b":[356.9,824,491.6,1162.4],"l":[423.5,992.0],"c":32},{"id":"a_kokyo","kind":"arrow","tile":3,"name":"公共サービス","kana":"こうきょうさーびす","d":"M393.5,826.5L512.2,1138.2L504.7,1141.0L528.0,1160.0L532.8,1130.4L525.3,1133.2L406.5,821.5Z","b":[393.5,821.5,532.8,1160],"l":[464.0,992.0],"c":33},{"id":"a_rodo","kind":"arrow","tile":3,"name":"労働力","kana":"ろうどうりょく","d":"M184.0,1185.0L390.0,1185.0L390.0,1193.0L416.0,1178.0L390.0,1163.0L390.0,1171.0L184.0,1171.0Z","b":[184.0,1163.0,416,1193.0],"l":[300.0,1178.0],"c":34},{"id":"a_chingin","kind":"arrow","tile":3,"name":"賃金","kana":"ちんぎん","d":"M416.0,1201.0L210.0,1201.0L210.0,1193.0L184.0,1208.0L210.0,1223.0L210.0,1215.0L416.0,1215.0Z","b":[184,1193.0,416.0,1223.0],"l":[300.0,1208.0],"c":35},{"id":"a_shohin","kind":"arrow","tile":3,"name":"商品（財・サービス）","kana":"しょうひん（ざい・さーびす）","d":"M416.0,1231.0L210.0,1231.0L210.0,1223.0L184.0,1238.0L210.0,1253.0L210.0,1245.0L416.0,1245.0Z","b":[184,1223.0,416.0,1253.0],"l":[300.0,1238.0],"c":36},{"id":"a_daikin","kind":"arrow","tile":3,"name":"代金","kana":"だいきん","d":"M184.0,1275.0L390.0,1275.0L390.0,1283.0L416.0,1268.0L390.0,1253.0L390.0,1261.0L184.0,1261.0Z","b":[184.0,1253.0,416,1283.0],"l":[300.0,1268.0],"c":37},{"id":"un_sokai","kind":"node","tile":4,"name":"総会","kana":"そうかい","d":"M926.0,735.0H1074.0A16,16 0 0 1 1090.0,751.0V789.0A16,16 0 0 1 1074.0,805.0H926.0A16,16 0 0 1 910.0,789.0V751.0A16,16 0 0 1 926.0,735.0Z","b":[910.0,735.0,1090.0,805.0],"l":[1000,770],"c":38},{"id":"un_anpo","kind":"node","tile":4,"name":"安全保障理事会","kana":"あんぜんほしょうりじかい","d":"M726.0,895.0H894.0A16,16 0 0 1 910.0,911.0V949.0A16,16 0 0 1 894.0,965.0H726.0A16,16 0 0 1 710.0,949.0V911.0A16,16 0 0 1 726.0,895.0Z","b":[710.0,895.0,910.0,965.0],"l":[810,930],"c":39},{"id":"un_jimu","kind":"node","tile":4,"name":"事務局","kana":"じむきょく","d":"M941.0,1008.0H1059.0A16,16 0 0 1 1075.0,1024.0V1056.0A16,16 0 0 1 1059.0,1072.0H941.0A16,16 0 0 1 925.0,1056.0V1024.0A16,16 0 0 1 941.0,1008.0Z","b":[925.0,1008.0,1075.0,1072.0],"l":[1000,1040],"c":40},{"id":"un_icj","kind":"node","tile":4,"name":"国際司法裁判所","kana":"こくさいしほうさいばんしょ","d":"M1106.0,895.0H1274.0A16,16 0 0 1 1290.0,911.0V949.0A16,16 0 0 1 1274.0,965.0H1106.0A16,16 0 0 1 1090.0,949.0V911.0A16,16 0 0 1 1106.0,895.0Z","b":[1090.0,895.0,1290.0,965.0],"l":[1190,930],"c":41},{"id":"un_keisha","kind":"node","tile":4,"name":"経済社会理事会","kana":"けいざいしゃかいりじかい","d":"M726.0,1115.0H894.0A16,16 0 0 1 910.0,1131.0V1169.0A16,16 0 0 1 894.0,1185.0H726.0A16,16 0 0 1 710.0,1169.0V1131.0A16,16 0 0 1 726.0,1115.0Z","b":[710.0,1115.0,910.0,1185.0],"l":[810,1150],"c":42},{"id":"un_unesco","kind":"node","tile":4,"name":"ユネスコ","kana":"","d":"M936.0,1213.0H1064.0A16,16 0 0 1 1080.0,1229.0V1261.0A16,16 0 0 1 1064.0,1277.0H936.0A16,16 0 0 1 920.0,1261.0V1229.0A16,16 0 0 1 936.0,1213.0Z","b":[920.0,1213.0,1080.0,1277.0],"l":[1000,1245],"c":43},{"id":"un_who","kind":"node","tile":4,"name":"WHO","kana":"","d":"M1126.0,1118.0H1254.0A16,16 0 0 1 1270.0,1134.0V1166.0A16,16 0 0 1 1254.0,1182.0H1126.0A16,16 0 0 1 1110.0,1166.0V1134.0A16,16 0 0 1 1126.0,1118.0Z","b":[1110.0,1118.0,1270.0,1182.0],"l":[1190,1150],"c":44},{"id":"un_unicef","kind":"node","tile":4,"name":"ユニセフ","kana":"","d":"M1126.0,1228.0H1254.0A16,16 0 0 1 1270.0,1244.0V1266.0A16,16 0 0 1 1254.0,1282.0H1126.0A16,16 0 0 1 1110.0,1266.0V1244.0A16,16 0 0 1 1126.0,1228.0Z","b":[1110.0,1228.0,1270.0,1282.0],"l":[1190,1255],"c":45},{"id":"jk_byodo","kind":"node","tile":5,"name":"平等権","kana":"びょうどうけん","d":"M1606.0,732.0H1794.0A16,16 0 0 1 1810.0,748.0V792.0A16,16 0 0 1 1794.0,808.0H1606.0A16,16 0 0 1 1590.0,792.0V748.0A16,16 0 0 1 1606.0,732.0Z","b":[1590.0,732.0,1810.0,808.0],"l":[1700,770],"c":46},{"id":"jk_jiyu","kind":"node","tile":5,"name":"自由権","kana":"じゆうけん","d":"M1456.0,870.0H1644.0A16,16 0 0 1 1660.0,886.0V944.0A16,16 0 0 1 1644.0,960.0H1456.0A16,16 0 0 1 1440.0,944.0V886.0A16,16 0 0 1 1456.0,870.0Z","b":[1440.0,870.0,1660.0,960.0],"l":[1550,915],"c":47},{"id":"jk_shakai","kind":"node","tile":5,"name":"社会権","kana":"しゃかいけん","d":"M1756.0,870.0H1944.0A16,16 0 0 1 1960.0,886.0V944.0A16,16 0 0 1 1944.0,960.0H1756.0A16,16 0 0 1 1740.0,944.0V886.0A16,16 0 0 1 1756.0,870.0Z","b":[1740.0,870.0,1960.0,960.0],"l":[1850,915],"c":48},{"id":"jk_sansei","kind":"node","tile":5,"name":"参政権","kana":"さんせいけん","d":"M1456.0,1030.0H1644.0A16,16 0 0 1 1660.0,1046.0V1104.0A16,16 0 0 1 1644.0,1120.0H1456.0A16,16 0 0 1 1440.0,1104.0V1046.0A16,16 0 0 1 1456.0,1030.0Z","b":[1440.0,1030.0,1660.0,1120.0],"l":[1550,1075],"c":49},{"id":"jk_seikyu","kind":"node","tile":5,"name":"請求権","kana":"せいきゅうけん","d":"M1756.0,1030.0H1944.0A16,16 0 0 1 1960.0,1046.0V1104.0A16,16 0 0 1 1944.0,1120.0H1756.0A16,16 0 0 1 1740.0,1104.0V1046.0A16,16 0 0 1 1756.0,1030.0Z","b":[1740.0,1030.0,1960.0,1120.0],"l":[1850,1075],"c":50},{"id":"jk_new","kind":"node","tile":5,"name":"新しい人権","kana":"あたらしいじんけん","d":"M1586.0,1192.0H1814.0A16,16 0 0 1 1830.0,1208.0V1252.0A16,16 0 0 1 1814.0,1268.0H1586.0A16,16 0 0 1 1570.0,1252.0V1208.0A16,16 0 0 1 1586.0,1192.0Z","b":[1570.0,1192.0,1830.0,1268.0],"l":[1700,1230],"c":51}],"tiles":[[0,0,600,600],[700,0,1300,600],[1400,0,2000,600],[0,700,600,1300],[700,700,1300,1300],[1400,700,2000,1300]]};
+const PATHS = FIGS.items;
+
+const ITEM = Object.fromEntries(PATHS.map(o => [o.id, o]));
+const CODE = Object.fromEntries(PATHS.map(o => [o.id, o.c]));
+const PREFS = PATHS.map(o => ({ code: o.c, id: o.id, name: o.name, kana: o.kana, short: o.name, region: "", r: o.tile + 1, kind: o.kind }));
+const capitalLabel = () => "";
+const byCode = c => PREFS[c - 1];
+const range = (a,b) => Array.from({length:b-a+1}, (_,i)=>a+i);
+const ALL = range(1, PATHS.length);
+
+/* 図（ステージの範囲）。box は図の範囲 */
+const FIG_NAMES = ["三権分立", "国会", "地方自治", "経済の循環", "国際連合", "人権と憲法"];
+const FIG_IDS = ["sanken", "kokkai", "chiho", "keizai", "kokuren", "jinken"];
+const tileBox = t => { const b = FIGS.tiles[t]; return [b[0] - 20, b[1] - 20, b[2] + 20, b[3] + 20]; };
+const AREAS = [
+  ...FIG_IDS.map((id, t) => ({id, name: FIG_NAMES[t], codes: PATHS.filter(o => o.tile === t).map(o => o.c), tint: t + 1, box: tileBox(t)})),
+  {id:"zenkoku", name:"全部", codes:ALL, wide:true}
+];
+const tintOf = c => byCode(c).r;
+const areaOfPref = c => AREAS[PATHS[c - 1].tile];
+
+const MODES = [
+  {id:"g4", name:"4年生モード", rank:1},
+  {id:"g5", name:"5年生モード", rank:2},
+  {id:"g6", name:"6年生モード", rank:3},
+  {id:"exam", name:"高校受験モード", rank:4}
+];
+const modeOf = id => MODES.find(m => m.id === id);
+
+/* ---------- 矢印のはたらき（光る矢印の名前を4択） ---------- */
+const ARROW_NOTES = {
+  a_shimei: "国会は、国会議員の中から内閣総理大臣を指名する。任命するのは天皇。",
+  a_fushinnin: "衆議院が内閣不信任を決議すると、内閣は10日以内に衆議院を解散するか、総辞職しなければならない。",
+  a_kaisan: "内閣は衆議院を解散できる。解散の日から40日以内に総選挙、選挙の日から30日以内に特別会が開かれる。",
+  a_dangai: "国会は、裁判官としてふさわしくない行いをした裁判官をやめさせるかどうかを決める、弾劾裁判所を設ける。",
+  a_iken: "裁判所は、国会がつくった法律が憲法に違反していないかを審査する。最高裁判所は「憲法の番人」とよばれる。",
+  a_chokan: "内閣は最高裁判所長官を指名し（任命は天皇）、そのほかの裁判官を任命する。",
+  a_gyosei: "裁判所は、内閣が出す命令や行政機関の処分が、憲法や法律に違反していないかを審査する。",
+  a_senkyo: "国民は、選挙で国会議員を選ぶ。",
+  a_yoron: "国民は、世論によって内閣の政治に影響をあたえる。",
+  a_shinsa: "国民は、最高裁判所の裁判官が適任かどうかを国民審査で判断する。衆議院議員総選挙のときにおこなう。",
+  a_l_kaisan: "地方議会から不信任の議決を受けた首長は、10日以内に議会を解散できる。",
+  a_l_fushinnin: "地方議会は、首長の不信任を議決できる。",
+  a_l_chiji: "住民は、知事や市（区）町村長などの首長を直接選挙で選ぶ。",
+  a_l_giin: "住民は、地方議会の議員を選挙で選ぶ。首長と議員の両方を住民が直接選ぶ（二元代表制）。",
+  a_rodo: "家計は、企業に労働力を提供する。",
+  a_chingin: "企業は、働いた人に賃金（給料）を支払う。家計の収入になる。",
+  a_shohin: "企業は、財（もの）やサービスを生産して家計に提供する。",
+  a_daikin: "家計は、商品を買って代金を支払う（消費）。",
+  a_zei_k: "家計は、所得税などの税金を政府に納める。",
+  a_shakai: "政府は、年金・医療・介護などの社会保障で家計の生活を支える。",
+  a_zei_c: "企業は、もうけ（所得）に応じて法人税を政府に納める。",
+  a_kokyo: "政府は、道路などの社会資本や公共サービスを提供する。",
+};
+
+/* ---------- 問題 ----------
+   tap：[id, 図, ステージ, "tap", 問題の言葉（em）, そのよみ, 問題文の残り, 答えの機関id, 解説]
+   num：[id, 図, ステージ, "num", 問題文（<em>をふくむ）, よみ, 示す機関id（なければ null）, [正解, ほか3つ], 解説] */
+const CQ_RAW = [
+  // 三権分立
+  ["s_rippo", 0, "kikan", "tap", "立法権", "りっぽうけん", "をもつ機関は？", "kokkai", "国会は国権の最高機関で、国の唯一の立法機関。法律をつくる。"],
+  ["s_gyosei", 0, "kikan", "tap", "行政権", "ぎょうせいけん", "をもつ機関は？", "naikaku", "内閣は、内閣総理大臣と国務大臣からなり、法律にもとづいて国の政治をおこなう。"],
+  ["s_shiho", 0, "kikan", "tap", "司法権", "しほうけん", "をもつ機関は？", "saiban", "裁判所は、争いごとを法にもとづいて解決する。最高裁判所と下級裁判所がある。"],
+  ["s_shuken", 0, "kikan", "tap", "主権", "しゅけん", "をもつのは？", "kokumin", "国の政治のあり方を最終的に決める力は国民にある（国民主権）。"],
+  // 国会
+  ["k_kaisan", 1, "in", "tap", "解散", "かいさん", "があるのは？", "shugiin", "衆議院は、任期の途中で解散されることがある。参議院に解散はない。"],
+  ["k_fushinnin", 1, "in", "tap", "内閣不信任の決議", "ないかくふしんにんのけつぎ", "ができるのは？", "shugiin", "内閣不信任の決議ができるのは衆議院だけ。"],
+  ["k_hansu", 1, "in", "tap", "3年ごとに半数", "", "を改選するのは？", "sangiin", "参議院議員の任期は6年で、3年ごとに半数を改選する。"],
+  ["k_ryoin", 1, "in", "tap", "議決がちがう", "", "ときに開く会は？", "ryoin", "予算・条約の承認・内閣総理大臣の指名などで衆議院と参議院の議決がちがうとき、両院協議会を開く。"],
+  ["k_shu_nin", 1, "kazu", "num", "<em>衆議院</em>議員の任期は？", "しゅうぎいん", "shugiin", ["4年", "6年", "3年", "5年"], "衆議院議員の任期は4年。ただし解散されると、任期の途中で議員の資格を失う。"],
+  ["k_san_nin", 1, "kazu", "num", "<em>参議院</em>議員の任期は？", "さんぎいん", "sangiin", ["6年", "4年", "3年", "5年"], "参議院議員の任期は6年。3年ごとに半数を改選する。解散はない。"],
+  ["k_shu_tei", 1, "kazu", "num", "<em>衆議院</em>の議員定数は？", "しゅうぎいん", "shugiin", ["465人", "248人", "480人", "242人"], "衆議院の議員定数は465人（小選挙区289人・比例代表176人）。"],
+  ["k_san_tei", 1, "kazu", "num", "<em>参議院</em>の議員定数は？", "さんぎいん", "sangiin", ["248人", "465人", "242人", "480人"], "参議院の議員定数は248人（選挙区148人・比例代表100人）。"],
+  ["k_shu_hi", 1, "kazu", "num", "<em>衆議院</em>議員の<wbr>被選挙権は？", "しゅうぎいん", "shugiin", ["満25歳以上", "満30歳以上", "満18歳以上", "満20歳以上"], "衆議院議員に立候補できるのは満25歳以上。選挙権は満18歳以上。"],
+  ["k_san_hi", 1, "kazu", "num", "<em>参議院</em>議員の<wbr>被選挙権は？", "さんぎいん", "sangiin", ["満30歳以上", "満25歳以上", "満18歳以上", "満20歳以上"], "参議院議員に立候補できるのは満30歳以上。"],
+  // 地方自治
+  ["c_jorei", 2, "shikumi", "tap", "条例", "じょうれい", "を制定するのは？", "gikai", "条例は、地方議会が法律の範囲内で制定する、その地方公共団体だけのきまり。"],
+  ["c_yosan", 2, "shikumi", "tap", "予算", "よさん", "を議決するのは？", "gikai", "地方議会は、条例の制定や予算の議決をおこなう。"],
+  ["c_jorei_s", 2, "shikumi", "tap", "条例の制定・改廃", "じょうれいのせいてい・かいはい", "の請求先は？", "shucho", "有権者の50分の1以上の署名を集めて首長に請求する。"],
+  ["c_kansa", 2, "shikumi", "tap", "監査請求", "かんさせいきゅう", "の請求先は？", "kansa", "有権者の50分の1以上の署名を集めて監査委員に請求する。"],
+  ["c_kaisan", 2, "shikumi", "tap", "議会の解散請求", "ぎかいのかいさんせいきゅう", "の請求先は？", "senkan", "原則として有権者の3分の1以上の署名を集めて選挙管理委員会に請求する。住民投票で過半数が賛成すると解散。"],
+  ["c_kaishoku", 2, "shikumi", "tap", "首長の解職請求", "しゅちょうのかいしょくせいきゅう", "の請求先は？", "senkan", "原則として有権者の3分の1以上の署名を集めて選挙管理委員会に請求する。住民投票で過半数が賛成すると解職。"],
+  ["c_shomei1", 2, "hataraki", "num", "<em>条例の制定・改廃</em>の請求に<wbr><span class=\"nw\">必要な署名は？</span>", "じょうれいのせいてい・かいはい", "shucho", ["有権者の50分の1以上", "有権者の3分の1以上", "有権者の10分の1以上", "有権者の過半数"], "条例の制定・改廃や監査の請求は、有権者の50分の1以上の署名が必要。"],
+  ["c_shomei2", 2, "hataraki", "num", "<em>首長の解職請求</em>に<wbr><span class=\"nw\">必要な署名は？</span>", "しゅちょうのかいしょくせいきゅう", "senkan", ["有権者の3分の1以上", "有権者の50分の1以上", "有権者の10分の1以上", "有権者の過半数"], "首長・議員の解職や議会の解散の請求は、原則として有権者の3分の1以上の署名が必要。人をやめさせる請求なので条件がきびしい。"],
+  // 経済の循環
+  ["e_kakei", 3, "shutai", "tap", "消費", "しょうひ", "の中心となる|経済の主体は？", "kakei", "家計は、収入（所得）を得て、消費や貯蓄をおこなう。"],
+  ["e_kigyo", 3, "shutai", "tap", "生産", "せいさん", "の中心となる|経済の主体は？", "kigyo", "企業は、財やサービスを生産して利潤（もうけ）を得ようとする。"],
+  ["e_seifu", 3, "shutai", "tap", "財政", "ざいせい", "をおこなう|経済の主体は？", "seifu", "政府は、税金を集めて公共サービスや社会保障に使う。これを財政という。"],
+  // 国際連合
+  ["u_sokai", 4, "kikan", "tap", "すべての加盟国", "すべてのかめいこく", "が|1国1票をもつのは？", "un_sokai", "総会では、すべての加盟国が1国1票の投票権をもつ。"],
+  ["u_anpo", 4, "kikan", "tap", "拒否権", "きょひけん", "をもつ国がいるのは？", "un_anpo", "安全保障理事会は5つの常任理事国と10の非常任理事国からなる。常任理事国は拒否権をもち、1か国でも反対すると決定できない。"],
+  ["u_icj", 4, "kikan", "tap", "国と国の争い", "くにとくにのあらそい", "を裁判するのは？", "un_icj", "国際司法裁判所は、オランダのハーグにある。争っている国どうしが同意したときに裁判をおこなう。"],
+  ["u_jimu", 4, "kikan", "tap", "事務総長", "じむそうちょう", "がいるのは？", "un_jimu", "事務局は国際連合の仕事を運営する。代表は事務総長。"],
+  ["u_unesco", 4, "kikan", "tap", "世界遺産", "せかいいさん", "を登録するのは？", "un_unesco", "ユネスコ（国連教育科学文化機関）は、教育・科学・文化を通じて平和をめざす。世界遺産の登録もおこなう。"],
+  ["u_who", 4, "kikan", "tap", "感染症", "かんせんしょう", "の対策などを|おこなうのは？", "un_who", "WHO（世界保健機関）は、人々の健康を守るため、感染症の対策などをおこなう。"],
+  ["u_unicef", 4, "kikan", "tap", "子ども", "こども", "の命や権利を|守る活動をするのは？", "un_unicef", "ユニセフ（国連児童基金）は、子どもたちに食料や医薬品をとどけるなどの活動をおこなう。"],
+  ["u_keisha", 4, "kikan", "tap", "経済や社会の問題", "けいざいやしゃかいのもんだい", "を|専門機関と|協力して扱うのは？", "un_keisha", "経済社会理事会は、専門機関と協力して、経済・社会・文化・教育などの問題を扱う。"],
+  ["u_jonin", 4, "kazu", "num", "安全保障理事会の<wbr><em>常任理事国</em>の数は？", "じょうにんりじこく", "un_anpo", ["5か国", "10か国", "15か国", "3か国"], "常任理事国は、アメリカ・イギリス・フランス・ロシア・中国の5か国。"],
+  ["u_japan", 4, "kazu", "num", "安全保障理事会の<wbr><em>常任理事国</em>でない国は？", "じょうにんりじこく", "un_anpo", ["日本", "アメリカ", "中国", "フランス"], "日本は非常任理事国に何度も選ばれているが、常任理事国ではない。"],
+  ["u_honbu", 4, "kazu", "num", "国際連合の<wbr><em>本部</em>がある都市は？", "ほんぶ", "un_jimu", ["ニューヨーク", "ジュネーブ", "パリ", "ハーグ"], "国際連合は1945年に設立され、本部はアメリカのニューヨークにある。"],
+  // 人権と憲法
+  ["j_seizon", 5, "shurui", "tap", "生存権", "せいぞんけん", "はどこに入る？", "jk_shakai", "健康で文化的な最低限度の生活を営む権利（憲法第25条）。社会権の中心。"],
+  ["j_kyoiku", 5, "shurui", "tap", "教育を受ける権利", "きょういくをうけるけんり", "はどこに入る？", "jk_shakai", "社会権の1つ。子どもに普通教育を受けさせる義務もある。"],
+  ["j_kinro", 5, "shurui", "tap", "勤労の権利", "きんろうのけんり", "はどこに入る？", "jk_shakai", "社会権の1つ。働く人には団結権・団体交渉権・団体行動権（労働三権）も保障されている。"],
+  ["j_hyogen", 5, "shurui", "tap", "表現の自由", "ひょうげんのじゆう", "はどこに入る？", "jk_jiyu", "精神の自由の1つ。自由権には、精神の自由・身体の自由・経済活動の自由がある。"],
+  ["j_shokugyo", 5, "shurui", "tap", "職業選択の自由", "しょくぎょうせんたくのじゆう", "はどこに入る？", "jk_jiyu", "経済活動の自由の1つ。"],
+  ["j_byodo", 5, "shurui", "tap", "法の下の平等", "ほうのもとのびょうどう", "はどこに入る？", "jk_byodo", "すべての国民は法の下に平等で、人種・信条・性別などで差別されない（憲法第14条）。"],
+  ["j_senkyo", 5, "shurui", "tap", "選挙権", "せんきょけん", "はどこに入る？", "jk_sansei", "参政権の1つ。満18歳以上の国民がもつ。"],
+  ["j_saiban", 5, "shurui", "tap", "裁判を受ける権利", "さいばんをうけるけんり", "はどこに入る？", "jk_seikyu", "人権が侵害されたときに救いを求める、請求権の1つ。"],
+  ["j_privacy", 5, "shurui", "tap", "プライバシーの権利", "ぷらいばしーのけんり", "はどこに入る？", "jk_new", "私生活をみだりに公開されない権利。憲法に直接の定めはなく、新しい人権とよばれる。"],
+  ["j_kankyo", 5, "shurui", "tap", "環境権", "かんきょうけん", "はどこに入る？", "jk_new", "よい環境の中で生活する権利。新しい人権の1つ。"],
+  ["j_shiru", 5, "shurui", "tap", "知る権利", "しるけんり", "はどこに入る？", "jk_new", "国や地方公共団体の情報を受け取る権利。情報公開制度で支えられている。"],
+  ["j_gensoku", 5, "gensoku", "num", "国民主権・<wbr>基本的人権の尊重と、<wbr><em>もう1つの原則</em>は？", "もうひとつのげんそく", null, ["平和主義", "三権分立", "法の支配", "議会制民主主義"], "日本国憲法の三つの基本原則。平和主義は、前文と第9条に定められている。"],
+  ["j_hatsugi", 5, "gensoku", "num", "<em>憲法改正の発議</em>に<wbr><span class=\"nw\">必要な</span><wbr><span class=\"nw\">各議院の賛成は？</span>", "けんぽうかいせいのはつぎ", null, ["総議員の3分の2以上", "総議員の過半数", "総議員の3分の1以上", "総議員の4分の3以上"], "各議院の総議員の3分の2以上の賛成で国会が発議し、国民投票で過半数の賛成があれば改正される。"],
+  ["j_tohyo", 5, "gensoku", "num", "憲法改正の<em>国民投票</em>で<wbr><span class=\"nw\">必要な賛成は？</span>", "こくみんとうひょう", null, ["過半数", "3分の2以上", "4分の3以上", "3分の1以上"], "国民投票で過半数の賛成があれば、天皇が国民の名で公布する。"],
+  ["j_tenno", 5, "gensoku", "num", "日本国憲法での<wbr><em>天皇</em>の地位は？", "てんのう", null, ["象徴", "元首", "主権者", "統治者"], "天皇は日本国と日本国民統合の象徴。政治の権限はもたず、内閣の助言と承認によって国事行為をおこなう。"],
+];
+const CQ = CQ_RAW.map(r => r[3] === "tap"
+  ? {id: r[0], tile: r[1], stage: r[2], kind: "tap", term: r[4], kana: r[5], rest: r[6], ans: r[7], note: r[8]}
+  : {id: r[0], tile: r[1], stage: r[2], kind: "num", text: r[4], kana: r[5], focus: r[6], choices: r[7], note: r[8]});
+// 矢印の4択（矢印のある図のステージ）
+const ARROW_STAGE = {0: "hataraki", 2: "hataraki", 3: "nagare"};
+PATHS.filter(o => o.kind === "arrow" && o.name).forEach(o => CQ.push({id: o.id, tile: o.tile, stage: ARROW_STAGE[o.tile], kind: "arrow", focus: o.id, note: ARROW_NOTES[o.id]}));
+const cqOf = key => CQ.find(q => q.id === key);
+const cqCode = q => q.kind === "tap" ? CODE[q.ans] : q.focus ? CODE[q.focus] : null;
+const historyOf = () => null;
+
+function cqMake(q) {
+  const t = q.tile;
+  if (q.kind === "tap") return { key: q.id, prefs: [CODE[q.ans]], kind: "tap", text: `<em>${q.term}</em><wbr>${q.rest.split("|").map(x => `<span class="nw">${x}</span>`).join("<wbr>")}`, sub: q.kana, answers: [CODE[q.ans]], explain: q.note };
+  if (q.kind === "arrow") {
+    const me = ITEM[q.id], same = shuffle(PATHS.filter(o => o.kind === "arrow" && o.name && o.id !== q.id && o.tile === t)), other = shuffle(PATHS.filter(o => o.kind === "arrow" && o.name && o.tile !== t));
+    return { key: q.id, prefs: [me.c], kind: "choice", focus: me.c, showNodes: true, box: tileBox(t), sub: "", choices: [[me.name, me.kana], ...[...same, ...other].slice(0, 3).map(o => [o.name, o.kana])], correct: me.name,
+      text: '光る<em>矢印</em><wbr><span class="nw">のはたらきは？</span>', explain: q.note };
+  }
+  return { key: q.id, prefs: q.focus ? [CODE[q.focus]] : [], kind: "choice", focus: q.focus ? CODE[q.focus] : null, showNodes: true, box: tileBox(t), sub: q.kana,
+    choices: q.choices.map(c => [c, ""]), correct: q.choices[0], text: q.text, explain: q.note };
+}
+
+/* ---------- 問題の種類（図ごと） ---------- */
+const QUIZ_TYPES = Object.fromEntries(FIG_IDS.map((id, t) => [id, {
+  title: FIG_NAMES[t], kind: "choice",
+  make: (codes, area) => CQ.filter(q => q.tile === t && (!area || !area.cat || q.stage === area.cat)).map(cqMake)
+}]));
+QUIZ_TYPES.weak = { title: "苦手だけドリル", kind: "choice", make: () => weakQs() };
+
+const st = (t, id, name) => ({id, cat: id, name, codes: AREAS[t].codes, box: tileBox(t)});
+const COURSES = [
+  {id:"sanken", name:"三権分立", master:"三権分立マスター", from:"g4", ready:true, stages:true, stageList:[st(0, "kikan", "三つの権力"), st(0, "hataraki", "矢印のはたらき")]},
+  {id:"kokkai", name:"国会", master:"国会マスター", from:"g4", ready:true, stages:true, stageList:[st(1, "in", "衆議院と参議院"), st(1, "kazu", "任期・定数")]},
+  {id:"chiho", name:"地方自治", master:"地方自治マスター", from:"g4", ready:true, stages:true, stageList:[st(2, "shikumi", "しくみと直接請求"), st(2, "hataraki", "矢印と署名の数")]},
+  {id:"jinken", name:"人権と憲法", master:"人権と憲法マスター", from:"g4", ready:true, stages:true, stageList:[st(5, "shurui", "人権の種類"), st(5, "gensoku", "憲法の原則と改正")]},
+  {id:"keizai", track:"history", name:"経済の循環", master:"経済の循環マスター", from:"g4", ready:true, stages:true, stageList:[st(3, "shutai", "経済の主体"), st(3, "nagare", "お金とものの流れ")]},
+  {id:"kokuren", track:"history", name:"国際連合", master:"国際連合マスター", from:"g4", ready:true, stages:true, stageList:[st(4, "kikan", "国連の機関"), st(4, "kazu", "常任理事国と本部")]},
+];
+const courseOf = id => COURSES.find(c => c.id === id);
+const TRACKS = [{id:"geo", name:"政治コース"}, {id:"history", name:"経済・国際コース"}];
+const GEO_THEMES = {};
+const GEO_NOTES = {};
+const REWARDS = [];
+const FINAL = null;
+
+// 日本地図ドリルと共通の部品（問題文の改行・禁則）
+const wjSpan = t => t.split("<wbr>").map(seg => seg.includes("⁠") ? `<span class="nw">${seg.replace(/⁠/g, "")}</span>` : seg).join("<wbr>");
+const rankYear = t => "";
+const rankTable = () => "";
+const somber = () => false;
+const CLIMATE_CITIES = [], CITIES = {designated: [], capitals: {}};
+const climateChart = () => "";
+const toXY = (x, y) => [x, y];
+
+/* ---------- 保存（この端末だけ。使えなくても動く） ----------
+   best・miss は v4（モード導入前）からの記録。消さずに残し、best は地方の練習の参考表示だけに使う（マスター判定には使わない）
+   rec[モードid][コースid] = { best:{地方id:ヒントなし正解数}, got:{key:1}（正解したことがある）, clean:{key:1}（ヒントなしで正解）,
+                              miss:{key:回数}, complete:bool, master:null|{at, clean} }
+   master は clean:true（ヒントなし）のものだけをマスターとして扱う（以前の clean:false の記録は無視）
+   designated の got は「ある都道府県を答えた」達成。都市の位置を答えた達成は gotPos に分けて持つ予定 */
+const STORE_KEY = "ckq-v1";
+let store = { best:{}, miss:{}, mute:false, mode:null, rec:{} };
+try { const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); if (s) store = Object.assign(store, s); } catch(e){}
+// 自動保存：答えるたび・結果が出るたびに呼ぶ。DBG ON の間は、お試し記録も別の場所（DBG_KEY）に保存する（本当の記録とは混ぜない）
+const DBG_KEY = "ckq-dbg-v1";
+// ご褒美ゲーム（いまは準備中）の記録 gameBest は残さない
+try { Object.values(store.rec || {}).forEach(m => Object.values(m || {}).forEach(r => { if (r) delete r.gameBest; })); } catch(e){}
+// 前の「音ON/OFF」（store.mute）は、BGM と効果音の両方に引きつぐ
+if ("mute" in store) { if (store.mute) { store.bgmOff = true; store.sfxOff = true; } delete store.mute; }
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); if (debug && dbgRec) localStorage.setItem(DBG_KEY, JSON.stringify(dbgRec)); } catch(e){} };
+const DBG_ON_KEY = "ckq-dbg-on";
+if (store.theme) document.documentElement.dataset.theme = store.theme;   // 保存したダーク・ライト
+const loadDbg = () => { try { return JSON.parse(localStorage.getItem(DBG_KEY) || "null"); } catch(e){ return null; } };
+// DBG ON の間は、本当の記録（store.rec）ではなくお試し用の記録（dbgRec。保存しない）を読み書きする
+let debug = false, dbgRec = null;
+// 完成版では DBG ボタンを出さない。アドレスの最後に ?dbg を付けて開いたときだけ DBG ボタンが出て、今までどおり使える
+// （?dbg なしで開くと、前に ON にしていても OFF。お試し記録は消さずに残すので、?dbg で開けば続きから使える）
+const DBG_ALLOWED = /(?:^|[?&#])dbg(?:[=&]|$)/.test(location.search.slice(1)) || /(?:^|#)dbg$/.test(location.hash);
+// DBG を ON のまま再読み込みしたら、ON とお試し記録を続ける
+try { if (DBG_ALLOWED && localStorage.getItem("ckq-dbg-on") === "1") { debug = true; dbgRec = JSON.parse(localStorage.getItem("ckq-dbg-v1") || "null"); } } catch(e){}
+try { Object.values(dbgRec || {}).forEach(m => Object.values(m || {}).forEach(r => { if (r) delete r.gameBest; })); } catch(e){}
+const recRoot = () => debug ? (dbgRec || (dbgRec = fullRecs())) : store.rec;
+function rec(modeId, courseId) {
+  const root = recRoot(), m = root[modeId] = root[modeId] || {};
+  return m[courseId] = Object.assign({best:{}, got:{}, clean:{}, miss:{}, stage:{}, complete:false, master:null}, m[courseId] || {});
+}
+// モードは「中学受験」だけ（4〜6年生モードはなくした。前のモードの記録は lowerModes() で引きつづき使う）
+store.mode = "exam";
+const curMode = () => modeOf("exam") || MODES[MODES.length - 1];
+const lowerModes = () => MODES.filter(m => m.rank <= curMode().rank);
+const recsOf = courseId => lowerModes().map(m => (recRoot()[m.id] || {})[courseId]).filter(Boolean);
+const inMode = c => modeOf(c.from).rank <= curMode().rank;
+// 地方ごとの練習を、全地方ヒントなしで全問正解（パーフェクト）したか。県名タップは、これでも次のコースが開く
+function regionsPerfect(courseId) {
+  const type = QUIZ_TYPES[courseId], best = {};
+  recsOf(courseId).forEach(r => Object.entries(r.best || {}).forEach(([k, v]) => { best[k] = Math.max(best[k] ?? 0, v); }));
+  return STAGES.every(a => { const n = type.make(a.codes, a).length; return n === 0 || (best[a.id] ?? 0) >= n; });
+}
+function achieved(courseId, need) {
+  if (need === "master" && courseOf(courseId).perfectOpens && regionsPerfect(courseId)) return true;
+  return recsOf(courseId).some(r => need === "master" ? isMaster(r) : (r.complete || !!r.master));
+}
+// 2026-11-22：全体が見わたせるよう、最初から全部のコースを選べるようにした（順番に開くしくみは使わない。unlock の設定は残してある）
+const unlocked = c => true;
+const isMaster = r => !!(r && r.master && r.master.clean);
+const masterOf = courseId => (recsOf(courseId).find(isMaster) || {}).master || null;
+/* ---------- アイコン（絵文字のかわりのシンプルなSVG。色は currentColor） ---------- */
+const ICONS = {
+  crown: `<path d="M2.5 7.5 7.5 12 12 4l4.5 8 5-4.5-1.8 11H4.3z"/><rect x="4.3" y="17" width="15.4" height="2.6" rx="1"/><circle class="ic-gem" cx="12" cy="13.2" r="1.5"/>`,
+  refresh: `<path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20.5 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  back: `<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ok: `<circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="3"/>`,
+  ng: `<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`,
+};
+const ic = (name, cls = "") => `<svg class="ic ic-${name}${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+// 称号（〇〇マスター）は変な所で折らない。折ってよいのは「マスター」の前と「・」のあとだけ（県庁所在地／マスター、国宝・／世界遺産／マスター）
+const masterHtml = (m, tail = "") => {
+  const i = m.lastIndexOf("マスター"), head = i > 0 ? m.slice(0, i) : m, parts = head.split("・");
+  const nw = t => `<span class="nw">${t}</span>`;
+  return parts.map((t, k) => nw(t + (k < parts.length - 1 ? "・" : "") + (i > 0 || k < parts.length - 1 ? "" : tail))).join("<wbr>") + (i > 0 ? `<wbr>${nw("マスター" + tail)}` : "");
+};
+const crown = c => `${ic("crown")}<span class="mt">${masterHtml(c.master)}</span>`;   // 称号は1つの span に入れる（.medal などの flex で、まとまりごとにばらけないように）
+// 地方ステージ（stages:true のコース）。rec の stage[地方id] = {complete:bool, master:null|{at}}
+const STAGES = AREAS.filter(a => !a.wide);
+const stagesOf = c => c.stageList || STAGES;
+const stageDone = (courseId, areaId, need) => recsOf(courseId).some(r => { const s = (r.stage || {})[areaId]; return s && (need === "master" ? !!s.master : s.complete); });
+const stageCrowns = courseId => stagesOf(courseOf(courseId)).filter(a => stageDone(courseId, a.id, "master")).length;
+// 問題の key から、かかわる機関・矢印のコードを出す（図の色の段階に使う）
+const prefOfKey = (courseId, key) => { const q = cqOf(key); return q ? cqCode(q) : null; };
+const fullCount = courseId => QUIZ_TYPES[courseId].make(ALL).length;
+function prefLevels() {
+  const lv = {}; PREFS.forEach(p => lv[p.code] = 0);
+  COURSES.filter(c => c.ready).forEach(c => {
+    const got = new Set();
+    recsOf(c.id).forEach(r => Object.keys(r.got).forEach(k => { const p = prefOfKey(c.id, k); if (p) got.add(p); }));
+    got.forEach(code => lv[code]++);
+  });
+  return lv;
+}
+
+/* ---------- 効果音とBGM（最初のタップのあとに鳴る） ---------- */
+// 出口は1本（out）。正解音はリバーブ（rev）にも送って響かせる。BGM は bgmBus でまとめて音量・フェードを扱う
+let ac = null, out = null, rev = null, bgmBus = null, master = null;
+// kind："sfx"＝効果音（正解・不正解・ファンファーレなど）／"bgm"＝問題中のBGM。それぞれ別にオンオフできる
+function audio(kind = "sfx"){
+  if (kind === "bgm" ? store.bgmOff : store.sfxOff) return null;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      // 全体の音量：効果音・BGM ともここを通る。0.25＝最初の4分の1（2026-11-04 に半分→さらに半分）
+      out = ac.createDynamicsCompressor(); master = ac.createGain(); master.gain.value = 0.25; out.connect(master); master.connect(ac.destination);
+      // 残響：減衰するノイズを左右別に作ってインパルス応答にする（約2.2秒）
+      const len = Math.floor(ac.sampleRate * 2.2), ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 3); }
+      rev = ac.createConvolver(); rev.buffer = ir;
+      const wet = ac.createGain(); wet.gain.value = 0.55; rev.connect(wet); wet.connect(out);
+      bgmBus = ac.createGain(); bgmBus.gain.value = 0; bgmBus.connect(out);
+    }
+    if (ac.state === "suspended") ac.resume();
+    return ac;
+  } catch(e){ return null; }
+}
+function tone(freqs, dur=0.09, type="triangle"){
+  const a = audio(); if (!a) return;
+  freqs.forEach((f,i) => {
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i*dur;
+    o.type = type; o.frequency.value = f; o.connect(g); g.connect(out);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.14, t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur*1.6); o.start(t); o.stop(t+dur*1.7);
+  });
+}
+// 正解：「ポロロン♪」（2026-11-23 作り直し）。前の高い音域のベル（520〜2100Hz＋きらきら2400〜5000Hz）は緊急警報のチャイムに似ていたので、
+// 1オクターブ下げて中音域（ド4〜ミ5あたり、約260〜1000Hz）に。木琴のように短く消える軽い音で、ド・ミ・ソ・ドと駆け上がる。
+// 正解が続くと少しずつ高く・明るくする4種類（れんぞく1回目＝ハ長調、2回目＝ニ長調、3回目＝ホ長調、4回目から＝ト長調。
+// 4回目より先は ト長調 と ホ長調 を交互にして単調にしない）。ピッチ（調）・のびる長さ・上にかさねる音・きらきらの数を変える
+const OK_VARIANTS = [
+  {mul: 1,      sus: 1.0,  top: 0, spark: 3, sweep: 1800},
+  {mul: 1.1225, sus: 1.08, top: 0, spark: 4, sweep: 2000},
+  {mul: 1.2599, sus: 1.16, top: 1, spark: 5, sweep: 2200},
+  {mul: 1.4983, sus: 1.25, top: 2, spark: 6, sweep: 2400},
+];
+function okVariant(streak) { return streak <= 4 ? Math.max(0, streak - 1) : (streak % 2 ? 2 : 3); }
+function sndOk(streak = 1){
+  const a = audio(); if (!a) return;
+  const V = OK_VARIANTS[okVariant(streak)];
+  const T = a.currentTime + 0.01;
+  // 残響はうっすら（前より軽く）
+  const wet = a.createGain(); wet.gain.value = 0.35; wet.connect(rev);
+  // シュッ：やわらかく上がるノイズ（中音域まで・短く小さく）
+  const len = Math.floor(a.sampleRate * 0.2), nb = a.createBuffer(1, len, a.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const ns = a.createBufferSource(), bp = a.createBiquadFilter(), ng = a.createGain();
+  ns.buffer = nb; bp.type = "bandpass"; bp.Q.value = 1.4;
+  bp.frequency.setValueAtTime(500, T); bp.frequency.exponentialRampToValueAtTime(V.sweep, T + 0.12);
+  ng.gain.setValueAtTime(0.0001, T); ng.gain.exponentialRampToValueAtTime(0.09, T + 0.03); ng.gain.exponentialRampToValueAtTime(0.0001, T + 0.16);
+  ns.connect(bp); bp.connect(ng); ng.connect(out); ns.start(T); ns.stop(T + 0.2);
+  // ポロロン：ド・ミ・ソ・ド（＋top でミ・ソ）を木琴のように。基音（サイン）＋4倍音を少し、すぐ減衰
+  const t0 = T + 0.05, notes = [261.63, 329.63, 392.0, 523.25, 659.25, 783.99].slice(0, 4 + V.top).map(f => f * V.mul);
+  notes.forEach((f, i) => {
+    const t = t0 + i * 0.06, last = i === notes.length - 1, len = (last ? 0.7 : 0.32) * V.sus;
+    const g = a.createGain(); g.connect(out); g.connect(wet);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(last ? 0.17 : 0.13, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    [[f, "sine", 1], [f * 2, "sine", 0.12], [f * 4, "sine", 0.06]].forEach(([fr, type, v]) => {
+      const o = a.createOscillator(), og = a.createGain(); o.type = type; o.frequency.value = fr; og.gain.value = v;
+      if (v < 1) { og.gain.setValueAtTime(v, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); }   // 倍音は頭だけ（コツっとした打音）
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + len + 0.05);
+    });
+  });
+  // きらきら：小さく、中高音域（1000〜1800Hz）にすこしだけ
+  for (let i = 0; i < V.spark; i++) {
+    const t = t0 + 0.18 + Math.random() * 0.3 * V.sus, o = a.createOscillator(), g = a.createGain();
+    o.type = "sine"; o.frequency.value = (1000 + Math.random() * 800) * (V.mul > 1.3 ? 1.1 : 1);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.025, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(g); g.connect(out); g.connect(wet); o.start(t); o.stop(t + 0.22);
+  }
+}
+const sndNg = () => tone([330,247], 0.14, "square");
+
+// 問題中のBGM：bgm/ の2曲（A＝bgm-a.mp3、B＝bgm-b.mp3）をループ。問題を始めるたびに A→B→A… と交互に選ぶ
+// （続けて次の問題へ進んだときも、同じ問題を最初からやり直したときも、前と違う曲になる。前の曲は store.bgmLast に残す）
+const BGM_FILES = {a: "../japan-map-quiz/bgm/bgm-a.mp3", b: "../japan-map-quiz/bgm/bgm-b.mp3"};   // BGM は日本地図ドリルと同じ曲（同じファイルを使う）
+const BGM_VOL = 0.2;   // bgmBus の音量（このあと全体の master 0.25 を通る）。mp3 の平均の大きさ約0.13×0.2×0.25≒0.0067で、前の合成BGM（0.0059）とほぼ同じ
+const BGM = {track: null, src: null, buf: {}, loading: {}, want: false};
+function bgmLoad(k){
+  if (!BGM.loading[k]) BGM.loading[k] = fetch(BGM_FILES[k]).then(r => r.arrayBuffer())
+    .then(d => new Promise((ok, ng) => ac.decodeAudioData(d, ok, ng)))
+    .then(buf => (BGM.buf[k] = buf)).catch(() => { BGM.loading[k] = null; return null; });
+  return BGM.loading[k];
+}
+// 問題を始めるときに呼ぶ：前と違う曲を選んで覚える
+function bgmPick(){
+  BGM.track = store.bgmLast === "a" ? "b" : "a";
+  store.bgmLast = BGM.track; save();
+}
+function bgmStart(){
+  BGM.want = true;
+  if (BGM.src || !audio("bgm")) return;
+  const k = BGM.track || "a";
+  bgmLoad(k === "a" ? "b" : "a");   // 次の曲も先に読みこんでおく
+  bgmLoad(k).then(buf => {
+    if (!buf || !BGM.want || BGM.src || k !== (BGM.track || "a")) return;
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(bgmBus);
+    const t = ac.currentTime; bgmBus.gain.cancelScheduledValues(t);
+    bgmBus.gain.setValueAtTime(0.0001, t); bgmBus.gain.linearRampToValueAtTime(BGM_VOL, t + 1.0);
+    src.start(t + 0.05); BGM.src = src;
+  });
+}
+function bgmStop(){
+  BGM.want = false;
+  if (!BGM.src) return;
+  const src = BGM.src; BGM.src = null;
+  const t = ac.currentTime; bgmBus.gain.cancelScheduledValues(t);
+  bgmBus.gain.setValueAtTime(bgmBus.gain.value, t); bgmBus.gain.linearRampToValueAtTime(0.0001, t + 0.6);
+  src.stop(t + 0.65);
+}
+// アプリを裏に回したら止め、戻ったら問題中なら再開
+document.addEventListener("visibilitychange", () => { if (document.hidden) bgmStop(); else if (typeof mode !== "undefined" && mode === "quiz") bgmStart(); });
+
+/* ---------- 図の描画 ---------- */
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("map");
+const gPrefs = document.getElementById("prefs"), gLabels = document.getElementById("labels"), gTag = document.getElementById("tag");
+const pathEl = {}, labelEl = {}, boxOf = {};
+// 機関・権利（角丸の四角）と矢印。名前は目のボタンを押している間だけ（4択の問題では機関の名前だけいつも出す）
+PATHS.forEach(o => {
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d", o.d); p.setAttribute("class", `pref ${o.kind}`);
+  p.dataset.code = o.c; p.dataset.r = o.tile + 1;
+  gPrefs.appendChild(p); pathEl[o.c] = p; boxOf[o.c] = o.b;
+  const t = document.createElementNS(NS, "text");
+  t.setAttribute("x", o.l[0]); t.setAttribute("y", o.l[1]); t.textContent = o.name; t.setAttribute("class", o.kind === "node" ? "node" : "arr");
+  gLabels.appendChild(t); labelEl[o.c] = t;
+});
+const chartEl = document.getElementById("chart");
+const showChart = () => { chartEl.hidden = true; chartEl.innerHTML = ""; eye.hidden = false; };
+const showFeature = () => {};
+let insetShown = false;
+
+const capPin = document.getElementById("capPin");
+let pinCode = null, pinLL = null;
+function placePin() { capPin.style.display = "none"; }
+const showPin = () => {};
+const showPinAt = () => {};
+
+/* 図の虫眼鏡（タップでその図へズーム） */
+const gZooms = document.getElementById("zooms"), zoomEls = [];
+AREAS.filter(a => !a.wide).forEach(a => {
+  const x = (a.box[0] + a.box[2]) / 2, y = (a.box[1] + a.box[3]) / 2, g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "zoom"); g.dataset.zoom = a.id; g.dataset.x = x; g.dataset.y = y;
+  g.innerHTML = `<title>${a.name}にズーム</title><circle r="16"/><circle r="6" cx="-2" cy="-2" style="fill:none"/><path d="M2.5 2.5L7.5 7.5"/>`;
+  gZooms.appendChild(g); zoomEls.push(g);
+});
+
+/* ---------- 表示範囲（ズーム・移動） ---------- */
+const FULL = [-20, -20, 2020, 1320];
+// ホームでは、左上の星メーターに図がかからないよう、上をあけて図を下に寄せる
+const HOME_BOX = [-20, -760, 2020, 1320];
+let view = {x:-20, y:-20, w:2040, h:1340};
+function box() { const r = svg.getBoundingClientRect(); return {w: Math.max(r.width,1), h: Math.max(r.height,1), l:r.left, t:r.top}; }
+function apply() {
+  svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+  const fs = Math.max(8, Math.min(26, view.w / 28));
+  gLabels.setAttribute("font-size", fs.toFixed(1));
+  gTag.setAttribute("data-fs", fs);
+  const s = view.w / box().w;
+  svg.classList.toggle("zooms-off", view.w < 900);
+  zoomEls.forEach(g => g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${s})`));
+  if (typeof pinchGuide === "function") pinchGuide();
+}
+function setView(x, y, w) {
+  const b = box(); w = Math.max(120, Math.min(2800, w));
+  view = {x, y, w, h: w * b.h / b.w}; apply();
+}
+let fitToken = 0;
+// 範囲 bb を画面に合わせたときの表示（右下の目ボタンにかからないよう、下を少しあけて合わせる）
+function fitTarget(bb) {
+  const b = box(), R = Math.min(40, b.h * 0.1), ar = b.w / (b.h - R), pad = 0.03;
+  let w = bb[2]-bb[0], h = bb[3]-bb[1];
+  w *= 1+pad*2; h *= 1+pad*2;
+  if (w / h < ar) w = h * ar;
+  const cx = (bb[0]+bb[2])/2, cy = (bb[1]+bb[3])/2, Hfree = w / ar;
+  return {x: cx - w/2, y: cy - Hfree/2, w};
+}
+let fitBaseW = 0;   // アプリが最後に合わせた表示の幅（ピンチの案内の基準）
+function fitBox(bb, animate=true) {
+  const target = fitTarget(bb); fitBaseW = target.w;
+  const token = ++fitToken;
+  if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return setView(target.x, target.y, target.w);
+  const from = {...view}, t0 = performance.now(), D = 420;
+  (function step(now){
+    if (token !== fitToken) return;
+    const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1-k, 3);
+    setView(from.x + (target.x-from.x)*e, from.y + (target.y-from.y)*e, from.w + (target.w-from.w)*e);
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
+}
+const unionBox = codes => codes.reduce((a,c) => { const b = boxOf[c]; return [Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]; }, [1e9,1e9,-1e9,-1e9]);
+const areaBox = a => a.wide ? FULL : (a.box || unionBox(a.codes));
+let homeBox = FULL;
+function pinBox(ll, code) { return areaBox(areaOfPref(code)); }
+const withPin = bb => bb;
+function zoomArea(id){ fitBox(areaBox(AREAS.find(a => a.id === id))); }
+
+/* 問題中のピンチの案内：そのステージの最初の大きさから1.6倍より拡大したら消し、1.1倍以内に戻したらまた出す（あいだは今のまま） */
+const pinchEl = document.getElementById("pinchg");
+// 動きを減らす設定では、指を開いた形で止める
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const g = pinchEl.querySelector("svg"); g.pauseAnimations(); g.setCurrentTime(0.9); }
+let pinchOn = false;
+function pinchGuide(force) {
+  // 問題中はどのステージでも出す（ぜんぶの挑戦も、九州などの地方ステージも）。基準はアプリが問題ごとに合わせた表示（fitBaseW）
+  // 雨温図のステージでは、指のアイコンはいつも出さない（ピンチで拡大する操作はそのまま使える）
+  const on = mode === "quiz" && quiz && quiz.area && quiz.area.cat !== "chart" && chartEl.hidden && !(quiz.q && quiz.q.silo && !quiz.answered);   // シルエットの問題中も出さない
+  if (!on) { pinchOn = false; pinchEl.hidden = true; return; }
+  const zoom = (fitBaseW || fitTarget(homeBox).w) / view.w;
+  if (force || zoom <= 1.1) pinchOn = true; else if (zoom > 1.6) pinchOn = false;
+  pinchEl.hidden = !pinchOn;
+}
+
+/* ---------- ページ全体の拡大を止める ----------
+   iPhone の Safari は viewport の拡大禁止を無視するので、ジェスチャーと2本指の動きを地図の外では止める。
+   拡大されたままになると body が overflow:hidden のため戻せなくなる不具合があった */
+["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1 && !svg.contains(e.target)) e.preventDefault(); }, {passive: false});
+let lastTouchEnd = 0;
+document.addEventListener("touchend", e => { const now = Date.now(); if (now - lastTouchEnd < 320 && !svg.contains(e.target) && e.target.closest && !e.target.closest("button")) e.preventDefault(); lastTouchEnd = now; }, {passive: false});
+
+/* ---------- タップ・ドラッグ・ピンチ ---------- */
+const ptrs = new Map(); let gesture = null;
+function svgPt(px, py) { const b = box(); return {x: view.x + (px-b.l)/b.w*view.w, y: view.y + (py-b.t)/b.h*view.h}; }
+svg.addEventListener("pointerdown", e => {
+  // 新しい操作の1本目なら、前の操作で離した通知が届かなかった指を捨てる（残るとタップがピンチ扱いになり、地図が動かなくなる）
+  if (e.isPrimary) { ptrs.clear(); gesture = null; }
+  try { svg.setPointerCapture(e.pointerId); } catch(err){}
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (ptrs.size === 1) {
+    const z = e.target.closest ? e.target.closest("[data-zoom]") : null;
+    const el = !z && e.target.closest ? e.target.closest("[data-code]") : null;
+    gesture = {type:"tap", sx:e.clientX, sy:e.clientY, v:{...view}, code: el ? +el.dataset.code : null, zoom: z ? z.dataset.zoom : null};
+  } else if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    const mid = {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+    gesture = {type:"pinch", d0: Math.hypot(a.x-b.x, a.y-b.y), v:{...view}, m: svgPt(mid.x, mid.y)};
+  }
+});
+svg.addEventListener("pointermove", e => {
+  if (!ptrs.has(e.pointerId) || !gesture) return;
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  const b = box();
+  if (gesture.type === "pinch" && ptrs.size >= 2) {
+    const [p, q] = [...ptrs.values()];
+    const d = Math.max(10, Math.hypot(p.x-q.x, p.y-q.y));
+    const w = Math.max(70, Math.min(1400, gesture.v.w * gesture.d0 / d));
+    const mx = ((p.x+q.x)/2 - b.l) / b.w, my = ((p.y+q.y)/2 - b.t) / b.h;
+    setView(gesture.m.x - mx*w, gesture.m.y - my*(w*b.h/b.w), w);
+  } else if (gesture.type !== "pinch") {
+    const dx = e.clientX - gesture.sx, dy = e.clientY - gesture.sy;
+    if (gesture.type === "tap" && Math.hypot(dx, dy) > 10) gesture.type = "pan";
+    if (gesture.type === "pan") setView(gesture.v.x - dx/b.w*gesture.v.w, gesture.v.y - dy/b.h*gesture.v.h, gesture.v.w);
+  }
+});
+function endPtr(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if (gesture && gesture.type === "tap" && e.type === "pointerup") {
+    if (gesture.zoom) zoomArea(gesture.zoom);
+    else if (gesture.code) handleTap(gesture.code);
+  }
+  if (ptrs.size === 0) gesture = null;
+  else if (gesture && gesture.type === "pinch") gesture = {type:"pan-locked"};
+}
+svg.addEventListener("pointerup", endPtr); svg.addEventListener("pointercancel", endPtr); svg.addEventListener("lostpointercapture", endPtr);
+svg.addEventListener("wheel", e => {
+  e.preventDefault();
+  const m = svgPt(e.clientX, e.clientY), k = Math.exp(e.deltaY * 0.0015), b = box();
+  const w = Math.max(70, Math.min(1400, view.w * k));
+  setView(m.x - (m.x - view.x) * w / view.w, m.y - (m.y - view.y) * w / view.w, w);
+}, {passive:false});
+// 地図の枠の大きさが変わったら（シートの高さが変わる等）、中心と縮尺を保って合わせる
+new ResizeObserver(() => { const cx = view.x + view.w/2, cy = view.y + view.h/2, b = box(); setView(cx - view.w/2, cy - (view.w*b.h/b.w)/2, view.w); }).observe(svg);
+// 画面を描き終えてから表示範囲を合わせる
+const fitLater = bb => requestAnimationFrame(() => requestAnimationFrame(() => fitBox(bb)));
+
+/* ---------- 目ボタン：押している間だけ県名 ---------- */
+const eye = document.getElementById("eye");
+function eyeOn(e){ e && e.preventDefault(); eye.classList.add("on"); svg.classList.add("show-labels"); if (quiz && quiz.q && !quiz.answered) quiz.q.hint = true; }
+function eyeOff(){ eye.classList.remove("on"); svg.classList.remove("show-labels"); }
+eye.addEventListener("pointerdown", e => { eye.setPointerCapture(e.pointerId); eyeOn(e); });
+["pointerup","pointercancel","lostpointercapture"].forEach(t => eye.addEventListener(t, eyeOff));
+eye.addEventListener("contextmenu", e => e.preventDefault());
+eye.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") eyeOn(e); });
+eye.addEventListener("keyup", eyeOff);
+eye.addEventListener("blur", eyeOff);
+window.addEventListener("blur", eyeOff);
+document.addEventListener("visibilitychange", () => { if (document.hidden) eyeOff(); });
+
+/* ---------- 外から呼べる地図API（今後のクイズ用） ---------- */
+let tapHandlers = [];
+const JapanMap = {
+  onPrefectureTap(cb){ tapHandlers.push(cb); },
+  setPrefectureColor(code, color){ pathEl[code].style.fill = color; },
+  resetColors(){ Object.values(pathEl).forEach(p => { p.style.fill = ""; p.classList.remove("sel","ok","miss","flash-ok","flash-ng","reveal","off"); }); },
+  highlightPrefecture(code){ const p = pathEl[code]; p.classList.remove("reveal"); void p.getBBox(); p.classList.add("reveal"); toFront(code); },
+  zoomToPrefecture(code){ fitBox(boxOf[code]); },
+  getPrefecture(code){ return byCode(code); },
+  prefectures: PREFS
+};
+// 太い枠が隣の県に隠れないよう、その県を最前面に描く
+function toFront(code) { const p = pathEl[code]; p.parentNode.appendChild(p); }
+window.JapanMap = JapanMap; window.QUIZ_TYPES = QUIZ_TYPES; window.COURSES = COURSES;
+
+function showTag(code, text) {
+  gTag.innerHTML = "";
+  const t = labelEl[code], fs = +gTag.getAttribute("data-fs") * 1.1;
+  const x = +t.getAttribute("x"), y = +t.getAttribute("y");
+  const w = text.length * fs * 1.05 + fs, h = fs * 1.7;
+  const r = document.createElementNS(NS, "rect");
+  r.setAttribute("x", x - w/2); r.setAttribute("y", y - h/2); r.setAttribute("width", w); r.setAttribute("height", h); r.setAttribute("rx", h/2);
+  const tx = document.createElementNS(NS, "text");
+  tx.setAttribute("x", x); tx.setAttribute("y", y); tx.setAttribute("font-size", fs); tx.textContent = text;
+  gTag.append(r, tx);
+}
+const clearTag = () => gTag.innerHTML = "";
+
+/* ---------- 画面 ---------- */
+// 地図の左上で表情を1秒ごとに切りかえる（同じ顔が続かないように、いまの顔以外から選ぶ）
+// ふだんは6つの表情（がっかりは使わない）。ドリルの結果が8割以上のときは、うれしい3つ（笑顔・超笑顔・ニヤリ）だけ
+const faceUrl = n => `img/fx-${n}.webp?v=2`;
+const ROT_ALL = ["majime","egao","super","niyari","odoroki","ikari"], ROT_HAPPY = ["egao","super","niyari"];
+ROT_ALL.forEach(n => { const i = new Image(); i.src = faceUrl(n); });
+const rotEl = document.getElementById("rotface"), rotImg = rotEl.querySelector("img");
+// 画像が読めなかったときは「？」の絵を出さず、すぐ別の顔にする（古いページが残っていたときの保険）
+rotImg.addEventListener("error", () => { rotImg.removeAttribute("src"); if (!rotEl.hidden) setTimeout(rotStep, 0); });
+let rotSet = ROT_ALL, rotNow = "", rotTimer = 0;
+function rotStep() { let n; do n = rotSet[Math.floor(Math.random() * rotSet.length)]; while (n === rotNow); rotNow = n; rotImg.src = faceUrl(n); }
+// 正解のとき「？」の右に出す顔：うれしい3つ（笑顔・超笑顔・ニヤリ）。1つの正解には1つの顔を出したまま（切りかえない）。
+// 次の正解では順番に次の顔へ。ドリルの最初の顔は3つからランダム（startQuiz で qfNext を決める）
+// qf-*.webp は3枚をヘルメットの形で位置をそろえて切りぬいた版（127×144）
+const qfUrl = n => `img/qf-${n}.webp?v=1`;
+ROT_HAPPY.forEach(n => { const i = new Image(); i.src = qfUrl(n); });
+let qfNext = 0;
+// 「？」の右に置いた顔が問題文の右はしからはみ出すなら、はみ出した分だけ左へずらす（変形前の大きさで測る）
+function placeQFace(qEl) {
+  const f = qEl.querySelector(".qface"), img = f && f.querySelector("img"); if (!img) return;
+  const fit = () => {
+    f.style.left = "0px"; f.style.transform = "";
+    const right = f.getBoundingClientRect().left + img.offsetLeft + img.offsetWidth, lim = qEl.getBoundingClientRect().right;
+    // はみ出すときは左へずらす。ずらすと問題文の終わり（？など）に重なるので、そのときは顔を1行ぶん上へ上げて文字を隠さない（2026-11-22）
+    if (right > lim) { f.style.left = `${lim - right}px`; if (right - lim > 4) f.style.transform = "translateY(-1.05em)"; }
+  };
+  fit(); if (!img.complete) img.addEventListener("load", fit, {once: true});
+}
+function qfTake() { const n = ROT_HAPPY[qfNext]; qfNext = (qfNext + 1) % ROT_HAPPY.length; return n; }
+// on：出すかどうか。happy：うれしい3つだけにする。出しはじめの顔は、その組の中からランダム
+function rotFace(on, happy = false) {
+  clearInterval(rotTimer); rotTimer = 0;
+  const set = happy ? ROT_HAPPY : ROT_ALL;
+  if (on && !rotEl.hidden && set === rotSet && rotNow) { rotTimer = setInterval(rotStep, 1000); return; }
+  rotEl.hidden = !on; rotSet = set; rotNow = "";
+  if (on) { rotStep(); rotTimer = setInterval(rotStep, 1000); }
+}
+/* ---------- 星メーター（ホーム・コース画面の進み具合） ----------
+   進み具合＝総合問題をのぞく全コースの問題のうち、ヒントなしで正解したことがある問題の割合（マスター済みのコースは全問）。
+   総合問題でヒントなし正解した問題は、元のコースの問題として数える。星12個×菱形5つ＝60段階で点灯、％は7セグの3桁。
+   増えた分は、ホーム・コース画面に来たとき1段ずつ点灯し、星が満タンになった瞬間に「チャキーン」演出（輪が3回転して元の場所に収まる）。
+   見せ終わった段階は store.meter（DBG 中はメモリだけ）に覚えて、同じ演出をくり返さない */
+const SM = {N: 12, R: 72, S: 42, BOX: 186, ARMS: 60};
+const smEl = document.getElementById("smeter"), segEl = document.getElementById("sseg");
+let smKeys = null, dbgMeter = null;
+function smAllKeys() {
+  if (smKeys) return smKeys;
+  smKeys = {};
+  COURSES.filter(c => c.ready && c.id !== "general" && QUIZ_TYPES[c.id]).forEach(c => { smKeys[c.id] = new Set(QUIZ_TYPES[c.id].make(ALL).map(q => String(q.key))); });
+  return smKeys;
+}
+function meterProgress() {
+  const all = smAllKeys(), extra = {};
+  recsOf("general").forEach(r => Object.keys(r.clean || {}).forEach(k => { const [c, kk] = weakRef("general", k); (extra[c] = extra[c] || new Set()).add(String(kk)); }));
+  let got = 0, tot = 0;
+  Object.entries(all).forEach(([id, keys]) => {
+    tot += keys.size;
+    if (masterOf(id)) { got += keys.size; return; }
+    const cl = new Set(extra[id] || []); recsOf(id).forEach(r => Object.keys(r.clean || {}).forEach(k => cl.add(k)));
+    let n = 0; keys.forEach(k => { if (cl.has(k)) n++; }); got += n;
+  });
+  return {arms: tot ? Math.floor(got * SM.ARMS / tot) : 0, pct: tot ? Math.floor(got * 100 / tot) : 0};
+}
+const smSeen = () => debug ? dbgMeter : store.meter;
+const smSetSeen = v => { if (debug) dbgMeter = v; else { store.meter = v; save(); } };
+// ふっくらした星（角を丸めた五芒星）
+function smStarPath() {
+  const R = 48, k = 0.53, V = [];
+  for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? R*k : R; V.push([rr*Math.cos(a), rr*Math.sin(a)]); }
+  const u = (a, b, s) => { const dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy); return [a[0]+dx*s/L, a[1]+dy*s/L]; };
+  let d = "";
+  for (let i = 0; i < 10; i++) { const c = V[i], t = i % 2 ? 5 : 15, p1 = u(c, V[(i+9)%10], t), p2 = u(c, V[(i+1)%10], t); d += (i ? "L" : "M") + p1.map(v => v.toFixed(2)) + "Q" + c.map(v => v.toFixed(2)) + " " + p2.map(v => v.toFixed(2)); }
+  return d + "Z";
+}
+const SM_PATH = smStarPath(); let smUid = 0;
+// n＝点灯した菱形の数（0〜5）。灰色の星を先に描き、その上に黄色を菱形ごとに重ねる（中の線は描かない）
+function smStar(n, size) {
+  const id = "sm" + (smUid++), full = n >= 5; let clip = "";
+  for (let i = 0; i < n; i++) { const a = -Math.PI/2 + i*2*Math.PI/5, L = 200, a1 = a - Math.PI/5, a2 = a + Math.PI/5; clip += `<path d="M0,0L${[L*Math.cos(a1), L*Math.sin(a1)]}L${[L*Math.cos(a), L*Math.sin(a)]}L${[L*Math.cos(a2), L*Math.sin(a2)]}Z"/>`; }
+  return `<svg viewBox="-56 -56 112 112" width="${size}" height="${size}"><defs><radialGradient id="g${id}" cx="35%" cy="32%" r="80%"><stop offset="0" stop-color="#FFFB45"/><stop offset=".55" stop-color="#FFF23A"/><stop offset="1" stop-color="#F2C92E"/></radialGradient><clipPath id="c${id}">${clip}</clipPath></defs>`
+    + `<path d="${SM_PATH}" fill="#D9D5CD" stroke="#BDB7AC" stroke-width="4" stroke-linejoin="round"/>`
+    + (n ? `<g clip-path="url(#c${id})"><path d="${SM_PATH}" fill="url(#g${id})" stroke="#E0B000" stroke-width="4" stroke-linejoin="round"/>${full ? `<path d="M-34,-12 L-12,-17 L-1,-38" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>` : ""}</g>` : "") + `</svg>`;
+}
+const SM_SPARK = `<svg viewBox="-10 -10 20 20" width="16" height="16"><path d="M0,-10 L2.2,-2.2 10,0 2.2,2.2 0,10 -2.2,2.2 -10,0 -2.2,-2.2Z" fill="#fff" style="filter:drop-shadow(0 0 2px #FFF6A0)"/></svg>`;
+// 7セグ
+const SEG7 = {a:"M3.4,1 L16.6,1 L13.2,4.8 L6.8,4.8Z", b:"M18.2,2.4 L18.2,15 L16.3,16 L14.4,14.4 L14.4,6.2Z", c:"M18.2,17 L18.2,29.6 L14.4,25.8 L14.4,17.6 L16.3,16Z", d:"M3.4,31 L16.6,31 L13.2,27.2 L6.8,27.2Z", e:"M1.8,17 L1.8,29.6 L5.6,25.8 L5.6,17.6 L3.7,16Z", f:"M1.8,2.4 L1.8,15 L3.7,16 L5.6,14.4 L5.6,6.2Z", g:"M4.6,16 L6.6,14.1 L13.4,14.1 L15.4,16 L13.4,17.9 L6.6,17.9Z"};
+const DIG7 = ["abcdef","bc","abged","abgcd","fgbc","afgcd","afgedc","abc","abcdefg","abcdfg"];
+function smPct(v) {
+  v = Math.max(0, Math.min(100, Math.round(v)));
+  segEl.setAttribute("aria-label", `進み具合 ${v}%`);
+  segEl.innerHTML = [...String(v).padStart(3, "0")].map(ch => `<svg viewBox="0 0 20 32" width="19" height="30" style="transform:skewX(-6deg)">${Object.entries(SEG7).map(([k, d]) => `<path d="${d}" class="${DIG7[+ch].includes(k) ? "on" : "off"}"/>`).join("")}</svg>`).join("")
+    + `<svg viewBox="0 0 16 32" width="15" height="25"><g class="on"><circle cx="4" cy="16" r="3.2"/><circle cx="12" cy="28" r="3.2"/><path d="M11.6,12.6 L14.6,14 L4.4,31.4 L1.4,30Z"/></g></svg>`;
+}
+const smLocal = i => { const a = -Math.PI/2 + i*2*Math.PI/SM.N; return [SM.BOX/2 + SM.R*Math.cos(a), SM.BOX/2 + SM.R*Math.sin(a)]; };
+const smStars = [...Array(SM.N)].map((_, i) => { const d = document.createElement("div"); d.className = "st"; const [x, y] = smLocal(i); d.style.left = (x - SM.S/2) + "px"; d.style.top = (y - SM.S/2) + "px"; smEl.appendChild(d); return d; });
+let smShown = {arms: 0, pct: 0}, smDrawn = Array(SM.N).fill(-1), smRun = null, smGlintT = 0;
+function smDraw(arms, hide = -1) {
+  smStars.forEach((d, i) => { const n = Math.max(0, Math.min(5, arms - i*5)); d.style.visibility = i === hide ? "hidden" : "";
+    if (smDrawn[i] !== n) { d.innerHTML = smStar(n, SM.S); smDrawn[i] = n; d.classList.toggle("full", n >= 5); } });
+}
+// 満タンの星が、ときどきキラッと光る
+function smGlint() {
+  if (smEl.hidden) return;
+  const full = smStars.map((d, i) => smDrawn[i] >= 5 && d.style.visibility !== "hidden" ? i : -1).filter(i => i >= 0); if (!full.length) return;
+  const i = full[Math.floor(Math.random() * full.length)], [x, y] = smLocal(i), g = document.createElement("div");
+  g.className = "glint"; g.innerHTML = SM_SPARK; g.style.left = (x + (Math.random()*2-1)*12) + "px"; g.style.top = (y + (Math.random()*2-1)*12) + "px";
+  smEl.appendChild(g); setTimeout(() => g.remove(), 950);
+}
+// 音：点灯の「ピッ」、飛び出す「シュイーン」、回転中の「チッ」、真ん中の「キラーン」、収まる「チャキーン」
+function smSnd(f) { const a = audio(); if (!a) return; try { f(a, a.currentTime); } catch(e){} }
+const smOsc = (a, type, freq, t, peak, len, dest = out) => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(dest); o.start(t); o.stop(t + len + 0.02); return o; };
+const smTick = step => smSnd((a, t) => smOsc(a, "sine", 1568 + (step % 5) * 196, t, 0.16, 0.15));
+const smClick = k => smSnd((a, t) => smOsc(a, "triangle", 2093 + (k % 12) * 55, t, 0.09, 0.05));
+const smKiran = () => smSnd((a, t) => [1568, 2093, 2637, 3136].forEach((f, i) => { const o = smOsc(a, "triangle", f, t + i*0.06, 0.12, 0.5); }));
+function smWhoosh() { smSnd((a, t) => { const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter(); o.type = "sawtooth";
+  o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(1320, t + 0.38); f.type = "bandpass"; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(4200, t + 0.38); f.Q.value = 3;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.18, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + 0.52); }); }
+function smChakiin() { smSnd((a, t) => {
+  const len = Math.floor(a.sampleRate * 0.08), nb = a.createBuffer(1, len, a.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 3);
+  const ns = a.createBufferSource(), hp = a.createBiquadFilter(), ng = a.createGain(); ns.buffer = nb; hp.type = "highpass"; hp.frequency.value = 3000; ng.gain.value = 0.6; ns.connect(hp); hp.connect(ng); ng.connect(out); ns.start(t);
+  [[2637, .56, 1.6], [3951, .32, 1.3], [5274, .2, 1.0], [7040, .12, .7], [1318, .24, 1.2]].forEach(([f, v, l]) => { const o = a.createOscillator(), g = a.createGain(), s = t + 0.03;
+    o.type = "sine"; o.frequency.setValueAtTime(f * 1.02, s); o.frequency.exponentialRampToValueAtTime(f, s + 0.09); g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(v, s + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, s + l);
+    o.connect(g); g.connect(out); g.connect(rev); o.start(s); o.stop(s + l + 0.02); });
+  [3136, 3520, 3951, 4186, 4699, 5274].forEach((f, i) => smOsc(a, "triangle", f, t + 0.25 + i*0.07, 0.1, 0.35, rev));
+}); }
+function smBez(x1, y1, x2, y2) { const cx = 3*x1, bx = 3*(x2-x1) - cx, ax = 1 - cx - bx, cy = 3*y1, by = 3*(y2-y1) - cy, ay = 1 - cy - by;
+  const X = t => ((ax*t + bx)*t + cx)*t, Y = t => ((ay*t + by)*t + cy)*t, DX = t => (3*ax*t + 2*bx)*t + cx;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let t = x; for (let i = 0; i < 8; i++) { const e = X(t) - x; if (Math.abs(e) < 1e-6) break; t -= e / (DX(t) || 1e-6); } return Y(Math.min(1, Math.max(0, t))); }; }
+const smSpinE = smBez(.42, 0, .12, 1);   // 立ち上がりなめらか、終盤しっかりイーズアウト
+const SM_OUT = 400, SM_HOLD = 2000, SM_BACK = 520, SM_END = SM_OUT + SM_HOLD + SM_BACK, SM_BIG = 5.4;
+// 星 i が満タンになった演出。done() は収まったあとに呼ぶ。run.stop() で途中でもすぐ片づける
+function smCelebrate(i, run, done) {
+  const fx = document.createElement("div"); fx.className = "smfx";
+  fx.innerHTML = `<div class="flash" style="background:radial-gradient(circle at 50% 46%,rgba(255,250,200,.95),rgba(255,236,120,.55) 35%,rgba(255,255,255,0) 70%)"></div><svg class="rays" viewBox="-100 -100 200 200">${[...Array(16)].map((_, k) => { const r = d => d*Math.PI/180; return `<path d="M0,0 L${100*Math.cos(r(k*22.5-3))},${100*Math.sin(r(k*22.5-3))} L${100*Math.cos(r(k*22.5+3))},${100*Math.sin(r(k*22.5+3))}Z" fill="rgba(255,236,100,.55)"/>`; }).join("")}</svg>`;
+  document.body.appendChild(fx);
+  const flash = fx.querySelector(".flash"), rays = fx.querySelector(".rays"), big = document.createElement("div");
+  big.className = "big"; big.innerHTML = smStar(5, SM.S * SM_BIG); fx.appendChild(big);
+  const mw = byId("mapwrap").getBoundingClientRect(), mx = mw.left + mw.width/2, my = mw.top + Math.min(mw.height, innerHeight - mw.top) * 0.46;
+  rays.style.left = mx + "px"; rays.style.top = my + "px";
+  const rb = smEl.getBoundingClientRect(), cx = rb.left + rb.width/2, cy = rb.top + rb.height/2, base = i*2*Math.PI/SM.N, k = rb.width / SM.BOX, S = SM.S * k, RR = SM.R * k;
+  const slot = ang => { const a = -Math.PI/2 + base + ang*Math.PI/180; return [cx + RR*Math.cos(a), cy + RR*Math.sin(a)]; };
+  const [x0, y0] = slot(0);
+  const put = (x, y, sc, rot) => { const m = k + (1 - k)*(sc - 1)/(SM_BIG - 1); big.style.transform = `translate(${x - SM.S*SM_BIG/2}px,${y - SM.S*SM_BIG/2}px) scale(${sc*m/SM_BIG}) rotate(${rot}deg)`; };
+  const back = u => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3*Math.pow(u-1, 3) + c1*Math.pow(u-1, 2); };
+  const eIO = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
+  const burst = (x, y, n, dist, size) => { for (let k = 0; k < n; k++) { const p = document.createElement("div"); p.className = "ptc"; p.innerHTML = SM_SPARK; p.style.left = x + "px"; p.style.top = y + "px"; fx.appendChild(p);
+    const ang = k/n*Math.PI*2 + Math.random()*.3, d = dist*(.6 + Math.random()*.6);
+    p.animate([{transform: "translate(0,0) scale(.3)", opacity: 1}, {transform: `translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d}px) scale(${size*(0.7 + Math.random()*.6)}) rotate(120deg)`, opacity: 0}], {duration: 600 + Math.random()*350, easing: "cubic-bezier(.1,.8,.3,1)", fill: "forwards"}); } };
+  let t0 = null, last = 0, popped = false, raf = 0;
+  const finish = landed => {
+    cancelAnimationFrame(raf); smEl.style.transform = ""; smEl.style.filter = ""; big.remove();
+    smDraw(smShown.arms);
+    if (!landed) { fx.remove(); return; }
+    smChakiin();
+    flash.animate([{opacity: 0}, {opacity: .55, offset: .1}, {opacity: 0}], {duration: 450, easing: "ease-out"});
+    smStars[i].animate([{transform: "scale(1.7)"}, {transform: "scale(.9)", offset: .45}, {transform: "scale(1.08)", offset: .75}, {transform: "scale(1)"}], {duration: 480, easing: "ease-out"});
+    const sh = document.createElement("div"); sh.className = "shock"; sh.style.left = x0 + "px"; sh.style.top = y0 + "px"; fx.appendChild(sh);
+    sh.animate([{transform: "scale(.5)", opacity: 1}, {transform: "scale(5)", opacity: 0}], {duration: 520, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards"});
+    burst(x0, y0, 12, 55, 1);
+    byId("app").animate([{transform: "translate(0,0)"}, {transform: "translate(-2px,2px)"}, {transform: "translate(2px,-1px)"}, {transform: "translate(0,0)"}], {duration: 180});
+    setTimeout(() => fx.remove(), 1100);
+    done();
+  };
+  run.stop = () => finish(false);
+  smWhoosh();
+  const frame = now => {
+    if (t0 === null) t0 = now;
+    const t = now - t0, ang = 3*360*smSpinE(Math.min(1, t/SM_END)), v = 3*360*(smSpinE(Math.min(1, (t + 16)/SM_END)) - smSpinE(Math.min(1, t/SM_END)));
+    if (t >= SM_END) { smShown.arms = Math.max(smShown.arms, (i + 1)*5); return finish(true); }
+    smEl.style.transform = `rotate(${ang}deg)`; smEl.style.filter = v > 2 ? `blur(${Math.min(1.6, (v - 2)*.12).toFixed(2)}px)` : "";
+    const step = Math.floor(ang/30); if (step > last) { last = step; smClick(step); }
+    if (t < SM_OUT) { const u = back(t/SM_OUT), [sx, sy] = slot(ang); put(sx + (mx - sx)*u, sy + (my - sy)*u, 1 + (SM_BIG - 1)*u, ang + 360*u); }
+    else if (t < SM_OUT + SM_HOLD) {
+      if (!popped) { popped = true; smKiran(); flash.animate([{opacity: 0}, {opacity: .8, offset: .12}, {opacity: 0}], {duration: 600, easing: "ease-out"}); burst(mx, my, 16, 150, 1.2); }
+      const h = (t - SM_OUT)/SM_HOLD; put(mx, my + Math.sin(h*Math.PI*2)*4, SM_BIG*(1 + .045*Math.sin(h*Math.PI*4)), Math.sin(h*Math.PI*2)*4);
+      rays.style.opacity = Math.min(1, h*6)*(1 - Math.max(0, (h - .8)/.2))*.9; rays.style.transform = `scale(${0.9 + h*.2}) rotate(${h*90}deg)`;
+    } else { rays.style.opacity = 0; const e = eIO((t - SM_OUT - SM_HOLD)/SM_BACK), [sx, sy] = slot(ang); put(mx + (sx - mx)*e, my + (sy - my)*e, SM_BIG + (1 - SM_BIG)*e, ang + 360*e); }
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+}
+// 演出中のものを止めて、いまの値にそろえる
+function smStop() { if (smRun) { const r = smRun; smRun = null; r.dead = true; clearTimeout(r.timer); if (r.stop) r.stop(); } }
+// ホーム・コース画面で呼ぶ：見せ終わった段階から、いまの進み具合まで1段ずつ点灯（星が満タンになるたびチャキーン）
+// 世界地図は横に広く、地図の上にメーターを置く場所が少ないので、日本地図ドリルより小さめ（地図の高さの約3割）
+function smFit() { const h = byId("mapwrap").clientHeight; if (h) byId("smwrap").style.setProperty("--smk", Math.min(0.62, h / 700).toFixed(3)); }
+addEventListener("resize", smFit);
+function meterShow(on) {
+  smEl.hidden = segEl.hidden = !on; smFit(); requestAnimationFrame(smFit); setTimeout(smFit, 300);
+  clearInterval(smGlintT); smGlintT = 0;
+  if (!on) { smStop(); return; }
+  smGlintT = setInterval(smGlint, 420);
+  if (smRun) return;   // 演出の続き（コース一覧⇔コースの行き来）
+  const p = meterProgress(), seen = smSeen();
+  if (!seen || p.arms < seen.arms || (seen.arms === p.arms && seen.pct === p.pct)) { smShown = {arms: p.arms, pct: p.pct}; smDrawn.fill(-1); smDraw(p.arms); smPct(p.pct); smSetSeen({arms: p.arms, pct: p.pct}); return; }
+  smShown = {arms: seen.arms, pct: seen.pct}; smDraw(seen.arms); smPct(seen.pct);
+  smSetSeen({arms: p.arms, pct: p.pct});   // 途中で画面を出ても、同じ演出はくり返さない
+  const run = smRun = {}, from = {...seen}, steps = p.arms - from.arms;
+  const pctAt = a => steps > 0 ? from.pct + (p.pct - from.pct) * (a - from.arms) / steps : p.pct;
+  const next = () => {
+    if (run.dead) return;
+    if (smShown.arms >= p.arms) { smPct(p.pct); smShown.pct = p.pct; smRun = null; return; }
+    const a = smShown.arms + 1;
+    if (a % 5 === 0) {   // 星が満タンに
+      smDraw(a - 1, a/5 - 1); smPct(pctAt(a));
+      smCelebrate(a/5 - 1, run, () => { if (!run.dead) run.timer = setTimeout(next, 500); });
+    } else { smShown.arms = a; smDraw(a); smPct(pctAt(a)); smTick(a); run.timer = setTimeout(next, 140); }
+  };
+  if (steps === 0) { const t0 = performance.now(), f0 = from.pct; const f = now => { if (run.dead) return; const k = Math.min(1, (now - t0)/500); smPct(f0 + (p.pct - f0)*k); if (k < 1) requestAnimationFrame(f); else smRun = null; }; requestAnimationFrame(f); }
+  else run.timer = setTimeout(next, 450);
+}
+const top_ = document.getElementById("top"), sheet = document.getElementById("sheet"), combo = document.getElementById("combo"), clearmsg = document.getElementById("clearmsg");
+let mode = "home", quiz = null, selected = null;
+
+// 前のクイズの遅延処理を、ホームや次のクイズへ持ち越さない。
+const quizTimers = new Set();
+function cancelQuizTimers() {
+  quizTimers.forEach(id => clearTimeout(id)); quizTimers.clear();
+}
+function quizTimeout(fn, delay) {
+  const owner = quiz;
+  const id = setTimeout(() => {
+    quizTimers.delete(id);
+    if (mode === "quiz" && quiz === owner) fn();
+  }, delay);
+  quizTimers.add(id);
+}
+
+// 音のボタン：BGM と効果音の2つを並べる（それぞれオンオフ）。オフは斜線つきのアイコンとうすい色
+const SND_ICON = {
+  bgm: `<path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.8" cy="17.5" r="2.6"/><circle cx="16.8" cy="15.5" r="2.6"/>`,
+  sfx: `<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+};
+function sndBtn(kind) {
+  const off = kind === "bgm" ? store.bgmOff : store.sfxOff, label = kind === "bgm" ? "BGM" : "効果音";
+  return `<button class="iconbtn sndbtn${off ? " off" : ""}" id="${kind}Btn" type="button" aria-pressed="${!off}" aria-label="${label}を${off ? "オンにする" : "オフにする"}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SND_ICON[kind]}${off ? `<path d="M4 4l16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>` : ""}</svg><span>${label}</span></button>`;
+}
+function muteBtn(){ return `<span class="sndpair" id="sndpair">${sndBtn("bgm")}${sndBtn("sfx")}</span>`; }
+function bindMute(){
+  const bb = document.getElementById("bgmBtn"), sb = document.getElementById("sfxBtn"), redraw = () => { byId("sndpair").outerHTML = muteBtn(); bindMute(); };
+  if (bb) bb.onclick = () => { store.bgmOff = !store.bgmOff; save(); if (store.bgmOff) bgmStop(); else if (mode === "quiz") bgmStart(); redraw(); };
+  if (sb) sb.onclick = () => { store.sfxOff = !store.sfxOff; save(); redraw(); };
+}
+const byId = id => document.getElementById(id);
+
+/* デバッグ（DBG）：暗証番号を入れると ON。ON の間は全コース・全ステージが👑マスター済みのお試し記録になり、
+   「テスト」で今いる画面の単位を初めての状態に戻して遊べる。本当の記録には書かない。OFF は1タップ。保存はせず再読み込みで OFF */
+const DEBUG_PIN = "8282";
+let screenNow = {kind: "title"};   // 今いるホーム系の画面（テスト・切り替え後の描き直しに使う）
+function titleBtn(){ return `<button class="iconbtn" id="toTitle" type="button" aria-label="ホーム（コース一覧）へ戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg><span>ホーム</span></button>`; }
+function debugBtn(){
+  return `<span class="dbgbox" id="dbgbox"><button class="iconbtn${debug ? " dbg-on" : ""}" id="dbg" type="button" aria-pressed="${debug}" aria-label="デバッグモード">DBG</button>${debug ? `<button class="iconbtn" id="dbgTest" type="button" aria-label="この画面を初めての状態にする">テスト</button>` : ""}</span>`;
+}
+// お試し記録：全モード・全コースで、全問正解・全ステージ👑・👑マスター・完了
+function fullRecs() {
+  const R = {};
+  MODES.forEach(m => { R[m.id] = {}; COURSES.filter(c => c.ready).forEach(c => {
+    const type = QUIZ_TYPES[c.id], all = Object.fromEntries(type.make(range(1,47)).map(q => [q.key, 1]));
+    R[m.id][c.id] = { got: {...all}, clean: {...all}, miss: {}, complete: true, master: {at: 0, clean: true},
+      best: Object.fromEntries([...stagesOf(c).map(a => [a.id, type.make(a.codes, a).length]), ["zenkoku", Object.keys(all).length]]),
+      stage: Object.fromEntries(stagesOf(c).map(a => [a.id, {complete: true, master: {at: 0}}])) };
+  }); });
+  return R;
+}
+// 切り替え・テストのあとに今の画面を描き直す。クイズ中と結果はボタンだけ差し替える
+function rerender() {
+  if (mode === "quiz" || mode === "result") return placeDbg();
+  if (screenNow.kind === "course") coursePage(screenNow.c); else if (screenNow.kind === "home") home(); else modeSelect();
+}
+// テスト：今いる画面の単位だけを「まったく未達成」に戻して保存する（お試し記録だけ。本当の記録は変えない）
+//   クイズ中・結果 … そのステージ（地方の練習なら その地方）の問題の正解・ヒントなし正解・まちがい・最高記録・ステージ👑を消し、
+//                    コースの👑と完了も外す。そのあと1問目からやり直す
+//   コース画面     … そのコースの記録をすべて消す
+//   コース一覧・タイトル … お試し記録をすべて消す
+function resetKeys(courseId, keys, areaId, stageId) {
+  MODES.forEach(m => {
+    const r = (dbgRec[m.id] || {})[courseId]; if (!r) return;
+    ["got", "clean", "miss"].forEach(k => { if (r[k]) keys.forEach(key => delete r[k][key]); });
+    if (r.best) { delete r.best[areaId]; delete r.best.zenkoku; }
+    if (stageId && r.stage) delete r.stage[stageId];
+    r.master = null; r.complete = false;
+  });
+}
+let toastTimer = 0;
+function toast(text) {
+  const t = byId("toast"); t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+}
+function testSection() {
+  let msg;
+  if (mode === "quiz" || mode === "result") {
+    const c = quiz.course, a = quiz.area, o = Object.assign({}, quiz.opts); o.keys = undefined;
+    const keys = quiz.type.make(a.codes, a).map(q => q.key);
+    resetKeys(c.id, keys, a.id, quiz.stage || c.stages ? a.id : null);
+    save(); startQuiz(c, a, a.codes, o);
+    msg = `テスト：「${c.name}」の${a.wide ? "全部" : a.name}（${keys.length}問）を未達成にしたよ`;
+  } else if (screenNow.kind === "course") {
+    MODES.forEach(m => { if (dbgRec[m.id]) delete dbgRec[m.id][screenNow.c.id]; });
+    save(); rerender(); msg = `テスト：「${screenNow.c.name}」コースを未達成にしたよ`;
+  } else {
+    dbgRec = {}; save(); rerender(); msg = "テスト：お試し記録をぜんぶ未達成にしたよ";
+  }
+  toast(msg);
+}
+function bindDbg() {
+  const d = byId("dbg");
+  if (d) d.onclick = () => {
+    // OFF：お試し記録を捨てる。ON：いつも全クリア（全👑・全マスター）から始める
+    //   ON のまま再読み込みしたときだけ、保存したお試し記録（テストで消した状態など）を続ける
+    if (debug) { debug = false; dbgRec = null; try { localStorage.removeItem(DBG_KEY); localStorage.removeItem(DBG_ON_KEY); } catch(e){} return rerender(); }
+    askPin(() => { debug = true; dbgRec = fullRecs(); try { localStorage.setItem(DBG_ON_KEY, "1"); } catch(e){} save(); rerender(); });
+  };
+  const tb = byId("dbgTest"); if (tb) tb.onclick = testSection;
+}
+// 確認の小窓（問題を終了する？）。「終了」で onOk、「続ける」・外側・Esc で閉じるだけ
+function confirmQuit(onOk) {
+  if (document.querySelector(".pin")) return;
+  const owner = quiz;
+  const ov = document.createElement("div");
+  ov.className = "pin";
+  ov.innerHTML = `<div class="pin-box" role="alertdialog" aria-modal="true" aria-labelledby="qtTitle">
+    <b id="qtTitle">問題を終了する？</b><p class="hint" style="text-align:center">終了すると、次は1問目からになるよ（答えた問題の記録は残る）</p>
+    <div class="row" style="width:100%"><button class="btn" type="button" id="qtEnd" style="flex:1 1 0">終了</button><button class="btn primary" type="button" id="qtGo" style="flex:1 1 0">続ける</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  ov.onclick = e => { if (e.target === ov) close(); };
+  ov.querySelector("#qtGo").onclick = close;
+  ov.querySelector("#qtEnd").onclick = () => { close(); if (quiz === owner && mode === "quiz") onOk(); };
+  ov.querySelector("#qtGo").focus();
+}
+// 暗証番号の入力（4けた）。ブラウザのダイアログは使わない
+function askPin(onOk) {
+  const ov = document.createElement("div");
+  ov.className = "pin";
+  ov.innerHTML = `<div class="pin-box" role="dialog" aria-modal="true" aria-label="デバッグの暗証番号">
+    <b>暗証番号</b><div class="pin-dots">${"<i></i>".repeat(4)}</div><p class="hint" id="pinMsg">4けたの数字を入れてね</p>
+    <div class="pin-keys">${["1","2","3","4","5","6","7","8","9","","0","back"].map(k => k ? `<button class="btn" type="button" data-k="${k}"${k === "back" ? ` aria-label="1文字けす"` : ""}>${k === "back" ? "←" : k}</button>` : "<span></span>").join("")}</div>
+    <button class="linkbtn" type="button" id="pinCancel">やめる</button></div>`;
+  document.body.appendChild(ov);
+  let v = "";
+  const dots = ov.querySelectorAll(".pin-dots i"), msg = ov.querySelector("#pinMsg");
+  const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
+  const press = k => {
+    v = k === "back" ? v.slice(0, -1) : (v + k).slice(0, 4);
+    dots.forEach((d, i) => d.classList.toggle("on", i < v.length));
+    if (v.length < 4) return;
+    if (v === DEBUG_PIN) { close(); onOk(); }
+    else { msg.textContent = "ちがうよ。もう一回"; v = ""; dots.forEach(d => d.classList.remove("on")); }
+  };
+  const onKey = e => { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === "Backspace") press("back"); else if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  ov.querySelectorAll("[data-k]").forEach(b => b.onclick = () => press(b.dataset.k));
+  ov.querySelector("#pinCancel").onclick = close;
+}
+// 上部バーの共通ボタン（タイトルへ・デバッグ・音）をつなぐ
+function bindBar() {
+  bindMute();
+  const t = byId("toTitle"); if (t) t.onclick = modeSelect;
+  bindTheme(); placeDbg();
+}
+// ダーク・ライトの切りかえ（上部バーの DBG があった場所）。選んだほうを保存し、端末の設定より優先する
+const curTheme = () => document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+function applyTheme() { if (store.theme) document.documentElement.dataset.theme = store.theme; else delete document.documentElement.dataset.theme; }
+function themeBtn() {
+  const dark = curTheme() === "dark";
+  return `<button class="iconbtn themebtn" id="themeBtn" type="button" aria-label="${dark ? "ライト" : "ダーク"}にする"><svg viewBox="0 0 24 24" aria-hidden="true">${dark
+    ? `<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/>`
+    : `<circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g>`}</svg><span>${dark ? "ダーク" : "ライト"}</span></button>`;
+}
+function bindTheme() {
+  const b = byId("themeBtn"); if (!b) return;
+  b.onclick = () => { store.theme = curTheme() === "dark" ? "light" : "dark"; save(); applyTheme(); b.outerHTML = themeBtn(); bindTheme(); };
+}
+// DBG は地図の上のまん中にうすく出す。問題中は出さない
+function placeDbg() {
+  const dock = byId("dbgdock"); if (!dock) return;
+  dock.innerHTML = mode === "quiz" || !DBG_ALLOWED ? "" : debugBtn();
+  bindDbg();
+}
+
+// ホーム系の画面（モード選択・コース一覧・コース）に共通：地図をコレクションの色で見せ、県をさわると名前を出す
+function toHomeScreen(box = HOME_BOX) {
+  cancelQuizTimers(); eyeOff(); clearNextTri();
+  mode = "home"; svg.classList.remove("silo"); pinchGuide(); bgmStop(); quiz = null; selected = null; clearTag(); combo.hidden = true; clearmsg.hidden = true; pbar.innerHTML = ""; showFeature(null); showChart(null); showPin(null);
+  JapanMap.resetColors(); svg.classList.add("explore"); svg.classList.remove("region-quiz");
+  Object.values(labelEl).forEach(t => t.classList.remove("off"));
+  const lv = prefLevels();
+  PREFS.forEach(p => pathEl[p.code].dataset.lv = lv[p.code]);
+  homeBox = box; fitLater(box);
+  sheet.classList.remove("inquiz"); sheet.classList.add("home"); rotFace(true); meterShow(true);
+  return lv;
+}
+
+/* OP：モード選択 */
+// タイトル画面（モード選択）はなくした。タイトルへ戻るボタンはコース一覧（ホーム）へ
+function modeSelect() { home(); }
+
+// マスター済みのコース名の先頭に付ける王冠（とがった3つの山＋濃い黄の帯＋白い宝石）
+const CROWN_SVG = `<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path class="cr-body" d="M2.5 7.5 7.5 12 12 4l4.5 8 5-4.5-1.8 11H4.3z"/><rect class="cr-band" x="4.3" y="17" width="15.4" height="2.6" rx="1"/><circle class="cr-gem" cx="12" cy="13.2" r="1.5"/></svg>`;
+function courseStatus(c) {
+  if (!c.ready) return {text: "準備中", off: true};
+  if (!inMode(c)) return {text: `${modeOf(c.from).name}から`, off: true};
+  if (!unlocked(c)) {
+    const pre = courseOf(c.unlock.course);
+    return {text: c.unlock.need === "master" ? (pre.perfectOpens ? `${crown(pre)}か、全地方パーフェクトで開く` : `${crown(pre)}で開く`) : `${pre.name}のぜんぶの挑戦を終えると開く`, off: true};
+  }
+  const m = masterOf(c.id);
+  if (m) return {text: crown(c), done: true};
+  if (c.stages) { const n = stageCrowns(c.id); return {text: `${n} / ${stagesOf(c).length}`, fresh: n === 0}; }   // コース一覧では王冠を付けない（ヒントなし全問正解したステージの数）
+  const got = new Set(); recsOf(c.id).forEach(r => Object.keys(r.got).forEach(k => got.add(k)));
+  return {text: `${got.size} / ${fullCount(c.id)}`, fresh: got.size === 0};
+}
+
+/* ---------- 苦手だけドリル ----------
+   どのコースでも、まちがえた問題を store.weak に覚える（{"コースID|key": {lvl, due}}）。まちがえたら lvl 0（すぐ出す）。
+   苦手だけドリルで正解すると、lvl 1＝翌日、2＝3日後、3＝7日後にまた出し、lvl 3 で正解したら「覚えた」として消す。
+   ふつうのステージで正解しても、出す日（due）が来ている問題なら同じように進める。総合問題の key は元のコースの問題にもどす */
+const WEAK_DAYS = [0, 1, 3, 7], WEAK_MAX = 10;
+const weakStore = () => store.weak || (store.weak = {});
+function weakRef(courseId, key) {
+  return [courseId, key];
+}
+function weakMark(courseId, key, ok) {
+  const [c, k] = weakRef(courseId, key), w = weakStore(), id = c + "|" + k, now = Date.now(), e = w[id];
+  if (!ok) w[id] = {lvl: 0, due: now};
+  else if (e && e.due <= now) { e.lvl++; if (e.lvl >= WEAK_DAYS.length) delete w[id]; else e.due = now + WEAK_DAYS[e.lvl] * 864e5; }
+}
+const weakDue = () => { const now = Date.now(); return Object.entries(weakStore()).filter(([, e]) => e.due <= now).sort((a, b) => a[1].due - b[1].due); };
+function weakNextDays() {
+  const now = Date.now(), ds = Object.values(weakStore()).map(e => e.due).filter(d => d > now);
+  return ds.length ? Math.max(1, Math.ceil((Math.min(...ds) - now) / 864e5)) : 0;
+}
+// 苦手な問題を、元のコースの作り方で作り直す（出す日が来たものから最大10問）
+function weakQs() {
+  const out = [];
+  for (const [id] of weakDue()) {
+    if (out.length >= WEAK_MAX) break;
+    const bar = id.indexOf("|"), c = courseOf(id.slice(0, bar)), k = id.slice(bar + 1);
+    if (!c || !QUIZ_TYPES[c.id]) continue;
+    const type = QUIZ_TYPES[c.id];
+    const qs = type.make(ALL, null);
+    const q = qs.find(x => String(x.key) === k); if (!q) continue;
+    out.push(Object.assign(q, {kind: q.kind || type.kind, wc: c.id, wk: q.key, key: id, label: keyLabel(c.id, q.key, q.prefs[0])}));
+  }
+  return out;
+}
+const WEAK_COURSE = {id: "weak", name: "苦手だけドリル", master: null, ready: true, stages: false};
+function startWeak() {
+  const zen = AREAS.find(a => a.wide);
+  if (!weakQs().length) { toast("いま復習する問題はないよ"); return home(); }
+  startQuiz(WEAK_COURSE, zen, zen.codes, {});
+}
+// コース一覧のいちばん上：出す日が来た苦手な問題があれば、苦手だけドリルのボタン。まだ先なら「つぎの復習は〇日後」
+function weakRow() {
+  const due = weakDue().length, later = weakNextDays();
+  if (due) return `<div class="courses"><button class="course weakbtn" type="button" id="weakBtn"><b class="no">${ic("refresh")}</b><span>苦手だけドリル<small>まちがえた問題 ${Math.min(due, WEAK_MAX)}問を復習</small></span></button></div>`;
+  if (later) return `<p class="weaknote">苦手だけドリル：つぎの復習は${later === 1 ? "明日" : `${later}日後`}</p>`;
+  return "";
+}
+
+/* コース一覧（モードごと） */
+function home() {
+  const lv = toHomeScreen(); screenNow = {kind: "home"};
+  top_.innerHTML = `<div class="brand">サッと記憶！サッ記マン<small>公民図解ドリル</small></div>${themeBtn()}${muteBtn()}`;
+  bindBar();
+  sheet.innerHTML = `
+    <div class="info" id="info"></div>
+    ${weakRow()}
+    <h2>${TRACKS[0].name}</h2>
+    <div class="courses">${COURSES.filter(c => c.track !== "history").map((c, i) => {
+      const s = courseStatus(c);
+      return `<button class="course${s.done ? " done" : ""}${s.fresh ? " fresh" : ""}" type="button" data-course="${c.id}"${s.off ? " disabled" : ""}><b class="no">${i+1}</b><span>${s.done ? CROWN_SVG : ""}${c.name}${s.done ? `<em class="mastered">マスター！</em>` : `<small class="cfrac">${s.text}</small>`}</span>${s.done ? `<img class="mface" src="img/fx-super.webp?v=2" alt="">` : ""}</button>`;
+    }).join("")}</div>
+    <h2>${TRACKS[1].name}</h2>
+    <div class="courses">${COURSES.filter(c => c.track === "history").map((c, i) => {
+      const s = courseStatus(c);
+      return `<button class="course${s.done ? " done" : ""}${s.fresh ? " fresh" : ""}" type="button" data-course="${c.id}"${s.off ? " disabled" : ""}><b class="no">${i+1}</b><span>${s.done ? CROWN_SVG : ""}${c.name}${s.done ? `<em class="mastered">マスター！</em>` : `<small class="cfrac">${s.text}</small>`}</span>${s.done ? `<img class="mface" src="img/fx-super.webp?v=2" alt="">` : ""}</button>`;
+    }).join("")}</div>
+    <button class="btn resetbtn" id="reset" type="button">${ic("refresh")}リセット</button>`;
+  byId("reset").onclick = openReset;
+  const wb = byId("weakBtn"); if (wb) wb.onclick = startWeak;
+  freshBurst("home");
+  sheet.querySelectorAll("[data-course]").forEach(b => b.onclick = () => coursePage(courseOf(b.dataset.course)));
+}
+
+// リセットの小窓：進捗をぜんぶ消す（押しまちがい防止に「消す」をもう一度押す）・アプリの再起動（記録は消えない）
+function openReset() {
+  if (document.querySelector(".pin")) return;
+  const ov = document.createElement("div");
+  ov.className = "pin";
+  ov.innerHTML = `<div class="pin-box" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
+    <b id="rsTitle">リセット</b>
+    <p class="hint bk" style="text-align:center">${softBreak("すべての記録・マスター・地図の色が消えて、最初の状態にもどります。")}</p>
+    <div class="row" style="width:100%"><button class="btn primary" type="button" id="rsYes" style="flex:1 1 0">消す</button><button class="btn" type="button" id="rsNo" style="flex:1 1 0">やめる</button></div>
+    <button class="linkbtn" type="button" id="rsReload">${ic("refresh")}消さずにアプリを再起動する</button>
+    <div class="row" style="width:100%;justify-content:center"><button class="linkbtn" type="button" id="rsOut">記録をバックアップ</button><button class="linkbtn" type="button" id="rsIn">バックアップから戻す</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  ov.onclick = e => { if (e.target === ov) close(); };
+  ov.querySelector("#rsNo").onclick = close;
+  // 進捗の全初期化（記録・👑・地図の色、v4 の記録も消す）。音の設定は残す
+  // DBG ON のときは、画面に出ているお試し記録（dbgRec）も消す（本当の記録といっしょに）
+  ov.querySelector("#rsYes").onclick = () => { smStop(); store.rec = {}; store.best = {}; store.miss = {}; delete store.meter; dbgMeter = null; if (debug) dbgRec = {}; save(); close(); home(); };
+  ov.querySelector("#rsReload").onclick = () => { bgmStop(); location.reload(); };
+  ov.querySelector("#rsOut").onclick = () => { close(); openBackup("out"); };
+  ov.querySelector("#rsIn").onclick = () => { close(); openBackup("in"); };
+  ov.querySelector("#rsNo").focus();
+}
+
+/* 記録のバックアップ（2026-11-22）：記録を1行の文字（SAKKI1:…）にしてコピーし、メモなどに保存しておく。
+   機種変更・アプリの入れなおしのあと、その文字を貼りつけて戻す。音・テーマの設定もいっしょに戻る。DBG のお試し記録はふくめない */
+const BACKUP_HEAD = "SAKKI1:";
+const backupCode = () => BACKUP_HEAD + btoa(unescape(encodeURIComponent(JSON.stringify(store))));
+function readBackup(code) {
+  const t = String(code || "").trim().replace(/\s+/g, "");
+  if (!t.startsWith(BACKUP_HEAD)) return null;
+  try { const o = JSON.parse(decodeURIComponent(escape(atob(t.slice(BACKUP_HEAD.length))))); return o && typeof o === "object" && o.rec ? o : null; } catch(e){ return null; }
+}
+function openBackup(kind) {
+  if (document.querySelector(".pin")) return;
+  const out = kind === "out", ov = document.createElement("div");
+  ov.className = "pin";
+  ov.innerHTML = `<div class="pin-box" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+    <b id="bkTitle">${out ? "記録をバックアップ" : "バックアップから戻す"}</b>
+    <p class="hint bk" style="text-align:center">${softBreak(out ? "この文字をコピーして、メモなどに保存しておいてね。" : "保存しておいた文字を貼りつけてね。いまの記録は、その記録に入れかわります。")}</p>
+    <textarea id="bkText" rows="4" style="width:100%;box-sizing:border-box;font:var(--fs14)/1.4 monospace;border:var(--bw) solid var(--ink);border-radius:var(--r-btn);padding:var(--s8);background:var(--bg);color:var(--ink);word-break:break-all" ${out ? "readonly" : ""} spellcheck="false" autocapitalize="off"></textarea>
+    <p class="hint bk" id="bkMsg" style="text-align:center;min-height:1.4em;margin:0"></p>
+    <div class="row" style="width:100%"><button class="btn primary" type="button" id="bkGo" style="flex:1 1 0">${out ? "コピー" : "戻す"}</button><button class="btn" type="button" id="bkNo" style="flex:1 1 0">とじる</button></div></div>`;
+  document.body.appendChild(ov);
+  const ta = ov.querySelector("#bkText"), msg = ov.querySelector("#bkMsg");
+  const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  ov.onclick = e => { if (e.target === ov) close(); };
+  ov.querySelector("#bkNo").onclick = close;
+  if (out) {
+    ta.value = backupCode();
+    ov.querySelector("#bkGo").onclick = async () => {
+      ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+      let ok = false;
+      try { await navigator.clipboard.writeText(ta.value); ok = true; } catch(e){ try { ok = document.execCommand("copy"); } catch(e2){} }
+      msg.innerHTML = softBreak(ok ? "コピーしたよ！" : "文字を長押ししてコピーしてね");
+    };
+  } else {
+    ov.querySelector("#bkGo").onclick = () => {
+      const o = readBackup(ta.value);
+      if (!o) { msg.innerHTML = softBreak("読みこめない文字だよ。もう一度たしかめてね"); return; }
+      smStop(); store = Object.assign({ best:{}, miss:{}, mode:null, rec:{} }, o); store.mode = "exam";
+      if (store.theme) document.documentElement.dataset.theme = store.theme;
+      save(); close(); toast("記録を戻したよ"); home();
+    };
+    ta.focus();
+  }
+}
+
+/* コース：ぜんぶの挑戦（マスター判定あり）と、地方ごとの練習 */
+function coursePage(c) {
+  toHomeScreen(); screenNow = {kind: "course", c};
+  const type = QUIZ_TYPES[c.id], total = fullCount(c.id), m = masterOf(c.id), zen = AREAS.find(a => a.wide);
+  const best = Object.assign({}, ...recsOf(c.id).map(r => r.best));
+  top_.innerHTML = `${titleBtn()}<div class="brand">${c.name}<small>高校受験 社会</small></div>${themeBtn()}${muteBtn()}`;
+  bindBar();
+  const regions = (c.stages ? stagesOf(c) : STAGES).map(a => ({a, n: type.make(a.codes, a).length})).filter(x => x.n > 0);
+  sheet.innerHTML = `
+    <div class="modebar"><button class="btn backbtn" id="back" type="button">${ic("back")}コース一覧にもどる</button>${m ? `<span class="medal">${crown(c)}</span>` : ""}</div>
+    ${c.stages ? "" : `<div class="chips"><button class="chip wide${best.zenkoku == null ? " fresh" : ""}" type="button" id="master">ぜんぶの挑戦<small>${total}問${best.zenkoku != null ? `・ベスト ${best.zenkoku}/${total}` : ""}</small></button></div>`}
+    <h2>${c.stages ? `${c.stageList ? "" : "図"}ステージ（${ic("crown")}${stageCrowns(c.id)} / ${stagesOf(c).length}）` : "図ごとの練習"}</h2>
+    <div class="chips">${regions.map(({a, n}) => {
+      // 県名タップは v4 の地方ベスト（store.best）も参考に出す
+      const b = Math.max(best[a.id] ?? -1, c.id === "prefName" ? (store.best[a.id] ?? -1) : -1);
+      const cr = c.stages && stageDone(c.id, a.id, "master") ? ic("crown") : "";
+      // 光らせる：ステージは👑がまだ（挑戦済みでも）、地方ごとの練習はパーフェクトがまだ。一度も挑戦していない（ベストなし）ものは、キラッの帯も横切らせる
+      const fresh = c.stages ? !cr : b < n;
+      return `<button class="chip${fresh ? " fresh" : ""}${fresh && b < 0 ? " zero" : ""}" type="button" data-area="${a.id}"><span class="cnm${!chipName(a.name).includes("<wbr>") && a.name.length >= 5 ? " tight" : ""}">${chipName(a.name)}</span><small${b >= n ? ` class="perfect"` : ""}>${cr}${b >= 0 ? `ベスト ${b}/${n}` : `${n}問`}</small></button>`;   // パーフェクト（ベストが全問）は黄色
+    }).join("")}</div>
+    <p class="motto">名前なしの図でノーミスクリアをめざそう！</p>`;   // くわしい条件は COURSES[].rules（画面には出さない）
+  byId("back").onclick = home;
+  freshBurst("course:" + c.id);
+  if (!c.stages) byId("master").onclick = () => startQuiz(c, zen, zen.codes, {master: true});
+  sheet.querySelectorAll("[data-area]").forEach(b => b.onclick = () => { const a = (c.stages ? stagesOf(c) : AREAS).find(x => x.id === b.dataset.area); startQuiz(c, a, a.codes, {stage: !!c.stages}); });
+}
+
+function showInfo(code) {
+  const p = byCode(code);
+  if (selected) pathEl[selected].classList.remove("sel");
+  selected = code; pathEl[code].classList.add("sel"); toFront(code);
+  const info = byId("info");
+  if (info) info.innerHTML = `<span class="nm">${p.name}</span><span class="sub">${p.kana}・${p.region}・${capitalLabel(p)}</span>`;
+}
+
+function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+
+// opts.master：ぜんぶの挑戦（完了・マスター判定の対象）／opts.keys：まちがえた問題だけ（判定の対象外）
+// q.group のある問題（No.1の県）は、まぜたあと同じ県の問題を続けて並べる（県の順番は group の順）
+const groupKeep = qs => qs.some(q => q.group != null) ? qs.map((q, i) => [q, i]).sort((a, b) => (a[0].group ?? 0) - (b[0].group ?? 0) || a[1] - b[1]).map(x => x[0]) : qs;
+function startQuiz(course, area, codes, opts={}) {
+  cancelQuizTimers(); eyeOff();
+  const type = QUIZ_TYPES[course.id];
+  sheet.classList.remove("home"); sheet.classList.add("inquiz"); rotFace(false); meterShow(false); freshShown = ""; qfNext = Math.floor(Math.random() * ROT_HAPPY.length); showFeature(null);
+  mode = "quiz"; selected = null; pinchOn = false; clearTag(); clearmsg.hidden = true; bgmStop(); bgmPick(); bgmStart(); JapanMap.resetColors(); svg.classList.remove("explore");
+  const inArea = new Set(area.codes);
+  PREFS.forEach(p => { pathEl[p.code].classList.toggle("off", !inArea.has(p.code)); labelEl[p.code].classList.toggle("off", !inArea.has(p.code)); });
+  homeBox = areaBox(area); fitLater(homeBox); pinchGuide();
+  svg.classList.toggle("region-quiz", !area.wide);
+  let qs = type.make(codes, area);
+  if (opts.keys) {
+    // ランダムに作るコース（総合問題・県のシルエットなど）は作り直すと問題が変わるので、さっき出た問題（opts.prev）をそのまま使う
+    const want = new Set(opts.keys.map(String));
+    qs = qs.filter(q => want.has(String(q.key)));
+    if (qs.length < want.size && opts.prev) qs = opts.prev.filter(q => want.has(String(q.key))).map(q => Object.assign({}, q));
+  }
+  const master = !!opts.master && !opts.keys && area.wide && qs.length === fullCount(course.id);
+  const stage = !!opts.stage && !opts.keys && !!course.stages && !area.wide;
+  quiz = { course, type, area, opts, master, stage, modeId: curMode().id, qs: groupKeep(shuffle(qs)), i: 0, combo: 0, maxCombo: 0, log: [], inArea };
+  nextQ();
+}
+
+// 進み具合：未回答＝薄い墨／いま＝黄（背が高い）／正解＝緑／ヒントあり正解＝緑の斜線／不正解＝赤
+const pbar = document.getElementById("pbar");
+const kindOf = q => q.kind || quiz.type.kind;
+function renderProgress(){
+  pbar.innerHTML = quiz ? quiz.qs.map((q,i) => {
+    const l = quiz.log[i]; return `<i class="${l ? (l.ok ? (l.hint ? "hintd" : "ok") : "ng") : (i === quiz.i ? "now" : "")}"></i>`;
+  }).join("") : "";
+}
+
+// 下段に出す出題文（問題文＋よみ）
+// よみ（sub）は、問題文の黄色い語（最初の <em>）の上にふりがなとして付ける。<em> がないときだけ下の行に出す
+function askText(q) {
+  if (!q.sub || !/<em>/.test(q.text)) return {html: q.text, under: q.sub || ""};
+  return {html: q.text.replace(/<em>(.*?)<\/em>/, (m, w) => `<em>${rb(w, q.sub)}</em>`), under: ""};
+}
+// 問題文の改行：強調した言葉（<em>）と、すぐあとのひらがな・？（「がある」「は？」「にある」など）は離さない。文の終わりの「〇〇は？」も離さない（2026-11-22）
+const qBreak = h => h.replace(/(<em>.*?<\/em>)(<span class="nw">[^<]*<\/span>|[ぁ-ん]{1,3}[？！]?)/g, (m, e, p) => e.replace(/<rt>.*?<\/rt>|<[^>]+>/g, "").length <= 7 ? `<span class="nw">${e}${p}</span>` : m).replace(/([一-龥々ァ-ヶー0-9]{1,6}[ぁ-ん]{0,2}[？！])$/, '<span class="nw">$1</span>');
+const askBlock = () => { const t = askText(quiz.q); return `<div class="ask"><span class="q${quiz.q.text.replace(/<[^>]+>/g, "").length > 18 ? " long" : ""}">${qBreak(t.html)}</span>${t.under ? `<span class="kana">${t.under}</span>` : ""}</div>`; };
+
+function nextQ() {
+  eyeOff(); clearTag(); clearNextTri(); rotFace(false); meterShow(false);
+  if (quiz.i >= quiz.qs.length) return result();
+  const q = quiz.q = quiz.qs[quiz.i]; q.hint = false; quiz.answered = false;
+  if (q.box) fitLater(q.box);   // 問題ごとに見せる範囲が決まっているもの（海なし県）
+  svg.classList.toggle("silo", !!q.silo);
+  svg.classList.toggle("show-nodes", !!q.showNodes);   // 4択の問題は、機関・権利の名前をいつも出す（矢印の名前は出さない）   // 県のシルエットの問題
+  pinchGuide();
+  // 出題文はどのコースも下段（シート）に置き、上のバーには進み具合だけを出す。4択は出題文のすぐ下に選択肢
+  // 上の帯：左端に✕（やめる）、小さい文字で「関東　3 / 7」、右に DBG とタイトルへ戻る家のボタン
+  top_.innerHTML = `<button class="iconbtn" id="quit" type="button" aria-label="やめる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="ask"><span class="meta"><span class="nm">${quiz.master ? "ぜんぶの挑戦" : quiz.stage ? `${quiz.area.name}ステージ` : quiz.area.name}</span><span class="num">${quiz.i+1} / ${quiz.qs.length}</span></span></div>${themeBtn()}${muteBtn()}${titleBtn()}`;
+  renderProgress();
+  bindBar();
+  // 問題中に ✕・タイトルを押したら、すぐには出ずに確認する（続けるならそのまま）
+  byId("quit").onclick = () => confirmQuit(home);
+  const tt = byId("toTitle"); if (tt) tt.onclick = () => confirmQuit(modeSelect);
+  showChart(null);
+  showPin(null);
+  // 前の問題で黄色にした県は消す（総合問題では4択のあとにタップの問題が来る）
+  Object.values(pathEl).forEach(p => p.classList.remove("sel"));
+  if (kindOf(q) === "choice") {
+    // 対象の都道府県を地図で示し、選択肢の並びは毎回まぜる
+    Object.values(pathEl).forEach(p => p.classList.remove("sel", "ok", "miss", "flash-ok"));
+    if (q.chart) {
+      // 雨温図の問題：答えの都市が分からないよう地図は全国のまま、雨温図を地図の上に出す
+      showChart(q.chart); fitLater(FULL);
+    } else if (q.zone) {
+      q.zone.forEach(c => pathEl[c].classList.add("sel"));
+      fitLater(q.box || unionBox(q.zone));
+    } else if (q.silo) {
+      // シルエット：その県だけを画面のまん中に大きく。まわりの県・県名・地方の線などは隠す（CSS .silo）
+      pathEl[q.focus].classList.add("sel"); toFront(q.focus); showPin(null);
+      const b = boxOf[q.focus], cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, h = Math.max(b[2] - b[0], b[3] - b[1]) * 0.85 + 6;
+      fitLater([cx - h, cy - h, cx + h, cy + h]);
+    } else if (q.feature) {
+      showFeature(q.feature);
+      const tf = TERRAIN.find(f => f.id === q.feature), b = tf.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+      const h = Math.max(b[2] - b[0], b[3] - b[1], tf.cat === "lake" ? 80 : ["land", "coast", "hanto", "island", "volcano", "basin"].includes(tf.cat) ? 110 : 160) / 2;   // 地形の用語・海岸は小さい形が多いので少し寄せる
+      fitLater([cx - h, cy - h, cx + h, cy + h]);
+    } else {
+      if (q.focus) pathEl[q.focus].classList.add("sel");
+      // 首都・歴史の場所・大陸・地形は、その場所をピンクの光で示す
+      if (q.pinLL) showPinAt(q.pinLL, q.focus); else showPin(q.pin);
+      // 問題の場所（光る印）を画面のまん中にして、その国が入るほどよい大きさで見せる
+      const ll = q.pinLL;
+      if (ll) fitLater(pinBox(ll, q.focus, q.pinWide)); else if (q.box) fitLater(q.box); else if (quiz.area.wide && q.focus) fitLater(areaBox(areaOfPref(q.focus)));
+    }
+    q.order = shuffle(q.choices);
+    sheet.innerHTML = `${askBlock()}<div class="qslot" id="qslot"><div class="choices">${q.order.map(([n, k], j) =>
+      `<button class="choice" type="button" data-j="${j}"><span class="cname${!n.includes("・") && n.replace(/（.*$/, "").length >= 7 ? " long" : ""}">${rb(n, k, true)}</span></button>`).join("")}</div></div>`;
+    const owner = quiz;
+    sheet.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { if (quiz === owner && mode === "quiz") answerChoice(+b.dataset.j); });
+  } else {
+    sheet.innerHTML = `${askBlock()}<div class="qslot tap" id="qslot"><p class="hint">図の中をタップしてね。わからない時は目のボタン（押している間だけ名前）。</p></div>`;
+  }
+}
+
+// 1問の正誤を記録する。正解は got に積むだけで、まちがえても消えない
+function logAnswer(ok) {
+  const q = quiz.q, r = rec(quiz.modeId, quiz.course.id);
+  quiz.log[quiz.i] = {ok, hint: q.hint, key: q.key, pref: q.prefs[0], tap: kindOf(q) === "tap", label: q.label};
+  // 苦手だけドリル：まちがえた問題を覚えておき、正解したら間をあけてまた出す（ヒントを見た正解は進めない）
+  if (!debug && !(ok && q.hint)) weakMark(q.wc || quiz.course.id, q.wc ? q.wk : q.key, ok);
+  if (ok) { r.got[q.key] = 1; if (!q.hint) r.clean[q.key] = 1; }
+  else r.miss[q.key] = (r.miss[q.key] || 0) + 1;
+  save();
+}
+
+// 「・」のうしろでだけ改行する（言葉の途中では切らない。・は行の頭に置かない）
+const brkDot = t => t.replace(/・/g, "・<wbr>");
+// 解説などの長い文を、言葉の途中で折らないための折れ目：句読点・かっこのあとと、漢字・カタカナに続く助詞（の・を・が・は・に・で・と・も）のあと。
+// 使う所は CSS で word-break:keep-all（文字のあいだでは折らない）にしておく
+// 日本語の行頭・行末のきまり（禁則）も守る：「（ は行の終わりに置かず次の文字とくっつける。」）、。 は行の頭に置かず前の文字とくっつける（U+2060）
+// 開きかっこ（「（『【）と「：」は、次の文字とつなぐ（行の終わりに残さない。Safari でも守られるよう wjSpan で span にする）。
+// 閉じかっこ・句読点を行の頭に置かないのは、ブラウザの行分割（UAX#14＋line-break:strict）が Chrome・Safari とも守るのでまかせる（つなぐと、まとまりが長くなって早すぎる改行になるため）
+const kinsoku = t => t.replace(/([「（『【：])/g, "$1\u2060");
+const softBreak = html => String(html).split(/(<[^>]+>)/).map(t => t.startsWith("<") ? t :
+  kinsoku(t).replace(/([^\s（「])（/g, "$1<wbr>（").replace(/・(?=[^、。）」・\u2060])/g, "・<wbr>").replace(/([ぁ-ん][のにをでがはとやも])(?=[一-龥々ァ-ヶ])/g, "$1<wbr>").replace(/を(?=[ぁ-ん])/g, "を<wbr>").replace(/([ぁ-ん])(?=[ァ-ヶ][ァ-ヶー]{2,})/g, "$1<wbr>").replace(/([、。）」])(?=[^、。）」\u2060])/g, "$1<wbr>").replace(/([一-龥々ァ-ヶー）])([のをがはにでとも])(?=[^、。）」<のをがはにでともし\u2060])/g, "$1$2<wbr>")).map(t => t.startsWith("<") ? t : wjSpan(t)).join("");
+// ステージのボタンの名前：意味の区切りで2行にできるようにする（マニアな／国宝、世界／自然遺産、東の／世界遺産）
+const chipName = t => brkDot(t).replace(/^世界(?=自然)/, "世界<wbr>").replace(/^産業革命(?=遺産)/, "産業革命<wbr>").replace(/([のな])(?=..)/g, "$1<wbr>");
+// ふりがな（よみ）を漢字の上に付ける
+// 「元寇（博多湾）」のようにかっこの補足がある名前は、ふりがなを本体（元寇）だけに付け、補足はそのあとに出す。
+// br:true（4択のボタン）では補足を次の行に小さく出す
+// ふりがなを、名前の「・」の区切りごとに分けて付ける（島原・天草一揆 → 島原｜天草一揆。よみが片方に寄らない）。
+// 区切りの数がよみと合わないときは全体に1つ。「・」のあとでだけ改行できる
+const rubySeg = (w, k) => {
+  if (!k) return brkDot(w);
+  const ws = w.split("・"), ks = k.split("・");
+  if (ws.length > 1 && ws.length === ks.length) return ws.map((p, i) => rubyKanji(p, ks[i])).join("・<wbr>");
+  return rubyKanji(w, k);
+};
+// ふりがなは漢字の部分だけに付ける（ひらがな・カタカナには付けない）。
+//   原爆ドーム／げんばくドーム → 原爆［げんばく］ドーム、壇ノ浦の戦い → 壇［だん］ノ浦［うら］の戦［たたか］い
+//   ヶ・ケ・々 は漢字のなかまとして扱う（関ケ原 → せきがはら）。よみと合わないときは全体に1つ付ける
+const toHira = t => t.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const isKanji = c => /[一-鿿々ヶケ〆]/.test(c);
+function rubyKanji(w, k) {
+  const runs = [];
+  for (const c of w) { const kj = isKanji(c); if (runs.length && runs[runs.length - 1].kj === kj) runs[runs.length - 1].t += c; else runs.push({kj, t: c}); }
+  if (!runs.some(r => r.kj)) return w;                       // 漢字がなければふりがなは付けない
+  if (runs.length === 1) return rubyOne(w, k);
+  const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // 前の漢字にできるだけ長くよみを割りあてる（長篠の戦い → ながしの｜の｜たたか）
+  const m = toHira(k).match(new RegExp("^" + runs.map(r => r.kj ? "(.+)" : esc(toHira(r.t))).join("") + "$"));
+  if (!m) return rubyOne(w, k);
+  let g = 1;
+  return runs.map(r => r.kj ? rubyOne(r.t, m[g++]) : r.t).join("");
+}
+// 1つのふりがな：よみが漢字の幅より長いときは、ふりがなの字を小さくして漢字の幅に収める（--fit＝漢字の字数÷よみの字数）
+const rubyOne = (b, k) => `<ruby>${b}<rt${k.length > b.length * 2 ? ` style="--fit:${(b.length / k.length).toFixed(3)}"` : ""}>${k}</rt></ruby>`;
+// 「元寇（博多湾）」のようにかっこの補足がある名前は、ふりがなを本体（元寇）だけに付け、補足はそのあとに出す
+// （よみにもかっこがあれば、補足にもふりがなを付ける）。br:true（4択のボタン）では補足を次の行に小さく出す
+const rb = (w, k, br = false) => {
+  const m = w.match(/^(.+?)（(.+)）$/);
+  if (!m) return rubySeg(w, k);
+  const km = (k || "").match(/^(.+?)（(.+)）$/);
+  const base = rubySeg(m[1], km ? km[1] : k), paren = km ? rubySeg(m[2], km[2]) : m[2];
+  return br ? `${base}<span class="paren">（${paren}）</span>` : `${base}<span class="nw">（${paren}）</span>`;   // 文の中ではかっこの途中で折らない
+};
+// 解説が答えの名前で始まるとき（「静岡県。…」）は、上の行と重ならないようにその部分を省く
+const trimLead = (text, name) => text && text.startsWith(name + "。") ? text.slice(name.length + 1) : (text || "");
+
+// 正誤の記号の丸。キャラクターの顔アイコンに差し替えるときは、ここだけ変えればよい
+const face = state => `<div class="face" aria-hidden="true">${ic(state === "ok" ? "ok" : "ng")}</div>`;
+
+function noteHtml(code) {
+  const ns = GEO_NOTES[code] || [];
+  return ns.map(n => `<span>${softBreak(`【${GEO_THEMES[n.theme] || ""}】${n.text}`)}</span>`).join("");
+}
+
+// 答えたあと：音・れんぞく・花火を出し、問題の下の枠（qslot）の中に正誤と「つぎへ」を入れる（枠の高さは変えない）
+//   kind:"choice" … 左に選択肢（色つき）、右に正誤の文と「つぎへ」
+//   kind:"tap"    … 左に正誤の文、右に「つぎへ」
+function afterAnswer(ok, html, opt = {}) {
+  const q = quiz.q;
+  if (q.silo) svg.classList.remove("silo");   // 答えたら、ふつうの地図にもどして場所を見せる
+  if (ok) {
+    sndOk(q.hint ? 1 : quiz.combo + 1);   // 正解が続くほど高く・長く・華やかに（ヒントを見た正解は1回目の音）
+    // 正解のときは、問題のウインドウのいちばん右下にサッ記マンのうれしい顔を出す。
+    // 国宝・世界遺産（kind "wide"）は右下に解説が来るので、これまでどおり問題文の最後（？のすぐ右）に出す
+    const qEl = sheet.querySelector(".ask .q");
+    // 公害のステージでは、病気に苦しんだ人のことなので、キャラは出さない（笑った顔を出さない）
+    if (somber()) {}
+    else if (opt.kind !== "wide") { if (!sheet.querySelector(".cface")) sheet.insertAdjacentHTML("beforeend", `<span class="cface" aria-hidden="true"><img src="${qfUrl(qfTake())}" alt=""></span>`); }
+    else if (qEl && !qEl.querySelector(".qface")) { qEl.insertAdjacentHTML("beforeend", `\u2060<span class="qface" aria-hidden="true"><img src="${qfUrl(qfTake())}" alt=""></span>`); placeQFace(qEl); }
+    if (q.hint) quiz.combo = 0; else { quiz.combo++; quiz.maxCombo = Math.max(quiz.maxCombo, quiz.combo); }
+    if (quiz.combo >= 2) { combo.textContent = `${quiz.combo}れんぞく！`; combo.hidden = false; combo.classList.remove("pop"); void combo.offsetWidth; combo.classList.add("pop"); }
+    else combo.hidden = true;
+  } else {
+    sndNg(); quiz.combo = 0; combo.hidden = true;
+  }
+  const slot = byId("qslot");
+  if (opt.kind === "choice") {
+    const ch = slot.querySelector(".choices");
+    slot.innerHTML = `<div class="ansrow"><div class="ansside-l"></div><div class="ansside">${html}</div></div>`;
+    const left = slot.querySelector(".ansside-l"); left.replaceWith(ch);
+  } else {
+    slot.innerHTML = `<div class="ansrow tap"><div class="fbcol">${html}</div></div>`;
+  }
+  showNextTri();
+  if (ok && opt.burst) requestAnimationFrame(() => { const r = opt.burst(); if (r) burst(r.x, r.y); });
+  const owner = quiz;
+  byId("next").onclick = () => { if (quiz !== owner || mode !== "quiz") return; Object.values(pathEl).forEach(p => p.classList.remove("reveal", "flash-ng")); quiz.i++; nextQ(); };
+}
+
+/* ---------- つぎへ：問題文のウインドウのすぐ上、まん中に、中抜きの黄色い ▷ ----------
+   地図が透けて見えるよう中は塗らない。押せるのは三角の中だけ（ボタン自体は素通しにして、三角の形 .hit だけで受ける）。うっすら光って、ゆっくり点滅する */
+function clearNextTri() { const o = byId("next"); if (o) o.remove(); }
+function showNextTri() {
+  clearNextTri();
+  const b = document.createElement("button");
+  b.type = "button"; b.id = "next"; b.className = chartEl.hidden ? "nexttri" : "nexttri left"; b.setAttribute("aria-label", "つぎへ");
+  // 黄色の地に、ななめのグレーの帯（太・細の2本）が三角の中を横切ってキラッと光る。帯は三角の形で切りぬく
+  b.innerHTML = `<svg viewBox="0 0 92 104" aria-hidden="true"><defs><clipPath id="triClip"><path d="M6 6 L86 52 L6 98 Z"/></clipPath></defs>
+    <path class="tri-fill" d="M6 6 L86 52 L6 98 Z"/>
+    <g clip-path="url(#triClip)"><g class="shine"><rect x="-34" y="-30" width="18" height="170" transform="rotate(24 -25 52)"/><rect x="-10" y="-30" width="6" height="170" transform="rotate(24 -7 52)"/></g></g>
+    <path class="tri-line" d="M6 6 L86 52 L6 98 Z"/><path class="hit" d="M0 0 L92 52 L0 104 Z"/></svg><span>つぎへ</span>`;
+  byId("mapwrap").appendChild(b);
+}
+
+/* ---------- 正解の花火：黄色い粒をシュパーンと散らす ---------- */
+let fxCanvas = null, fxParts = [], fxRunning = false;
+// 画面に入ったときに一度だけ、光らせているボタン（.fresh）それぞれの上で花火を出す。
+// 同じ画面のまま描き直したとき（テーマの切りかえなど）は出さない。問題を始めると、もどったときにまた出す
+let freshShown = "";
+function freshBurst(key) {
+  if (freshShown === key) return; freshShown = key;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (freshShown !== key) return;
+    const sr = sheet.getBoundingClientRect();
+    sheet.querySelectorAll(".fresh").forEach((b, i) => {
+      const r = b.getBoundingClientRect();
+      if (r.bottom < sr.top || r.top > sr.bottom || r.height === 0) return;   // シートの外（スクロールの先）は出さない
+      setTimeout(() => { if (freshShown === key) burst(r.left + r.width / 2, r.top + r.height / 2); }, i * 90);
+    });
+  }));
+}
+function burst(x, y) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!fxCanvas) { fxCanvas = document.createElement("canvas"); fxCanvas.className = "fx"; document.body.appendChild(fxCanvas); }
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (fxCanvas.width !== innerWidth * dpr || fxCanvas.height !== innerHeight * dpr) { fxCanvas.width = innerWidth * dpr; fxCanvas.height = innerHeight * dpr; }
+  const cols = ["#FED003", "#FFE45C", "#FFF3A0", "#FFFFFF", "#FFB800"];
+  // 速い筋（シュパーン）＋ゆっくり舞うきらきら＋広がる輪
+  for (let i = 0; i < 46; i++) { const a = Math.random() * Math.PI * 2, v = 7 + Math.random() * 9;
+    fxParts.push({x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 0, max: 34 + Math.random() * 18, c: cols[i % cols.length], w: 2 + Math.random() * 2, streak: true}); }
+  for (let i = 0; i < 30; i++) { const a = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 4;
+    fxParts.push({x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, life: 0, max: 50 + Math.random() * 30, c: cols[i % cols.length], w: 2 + Math.random() * 3, streak: false}); }
+  fxParts.push({ring: true, x, y, life: 0, max: 22});
+  if (!fxRunning) { fxRunning = true; requestAnimationFrame(fxStep); }
+}
+function fxStep() {
+  const g = fxCanvas.getContext("2d"), dpr = fxCanvas.width / innerWidth;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+  g.globalCompositeOperation = "lighter";
+  fxParts = fxParts.filter(p => p.life < p.max);
+  fxParts.forEach(p => {
+    p.life++; const k = 1 - p.life / p.max;
+    if (p.ring) { g.strokeStyle = `rgba(255,228,92,${k * 0.9})`; g.lineWidth = 4 * k + 1; g.beginPath(); g.arc(p.x, p.y, 10 + (1 - k) * 90, 0, Math.PI * 2); g.stroke(); return; }
+    p.px = p.x; p.py = p.y; p.vx *= p.streak ? 0.9 : 0.96; p.vy = p.vy * (p.streak ? 0.9 : 0.96) + (p.streak ? 0.25 : 0.12);
+    p.x += p.vx; p.y += p.vy;
+    g.globalAlpha = Math.max(0, k);
+    if (p.streak) { g.strokeStyle = p.c; g.lineWidth = p.w; g.lineCap = "round"; g.beginPath(); g.moveTo(p.px - p.vx * 1.5, p.py - p.vy * 1.5); g.lineTo(p.x, p.y); g.stroke(); }
+    else { g.fillStyle = p.c; const r = p.w * (0.6 + 0.4 * Math.sin(p.life * 0.6)); g.beginPath(); g.arc(p.x, p.y, Math.max(0.5, r), 0, Math.PI * 2); g.fill(); }
+  });
+  g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+  if (fxParts.length) requestAnimationFrame(fxStep); else { fxRunning = false; g.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+function answerChoice(j) {
+  if (quiz.answered) return;
+  const q = quiz.q, pick = q.order[j], ok = pick[0] === q.correct;
+  quiz.answered = true; eyeOff();
+  logAnswer(ok);
+  sheet.querySelectorAll("[data-j]").forEach(b => {
+    const c = q.order[+b.dataset.j]; b.disabled = true;
+    if (c[0] === q.correct) b.classList.add("right"); else if (+b.dataset.j === j) b.classList.add("wrong");
+  });
+  renderProgress();
+  // 雨温図の問題は、答えたら雨温図を閉じて、その都市の県を黄色にして地方へ寄せる（札に隠れないように）
+  // 雨温図の問題は、正解・不正解にかかわらず雨温図に読みとりの印と説明を出し、その都市の県を黄色にする
+  if (q.chart) { showChart(q.chart, true); pathEl[q.prefs[0]].classList.add("sel"); toFront(q.prefs[0]);
+    if (!ok) setupCompare(CLIMATE_CITIES.find(x => x.name === pick[0])); }
+  // 4択の解説は答えの名前とよみのくり返しなので、右の枠には出さない（県の補足 GEO_NOTES だけ出す）
+  const ans = q.choices.find(c => c[0] === q.correct) || [q.correct, ""];   // 正解の選択肢（1番目とはかぎらない。海流の問題などは決まった順で作るため）
+  // 国宝・世界遺産は、答えのあと選択肢をしまい、横いっぱいに名前と解説（3文まで）を出す
+  // 解説が名前のくり返しだけでないとき（歴史の場所・地形・公害・工業都市なども）は、答えのあと選択肢をしまい、横いっぱいに名前と解説を出す（2026-11-22）
+  // 解説の頭の「名前（よみ）：」「名前：」は見出しとかぶるので取る。雨温図（q.chart）は今までどおり
+  const exText = q.chart || !q.explain ? "" : String(q.explain).replace(/^[^：]*?（[^）]*）：/, "").replace(new RegExp("^" + ans[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[：。]?"), "");
+  const exShow = /^[はがのをにでとも]/.test(exText) ? String(q.explain) : exText;
+  const wide = quiz.course.id === "treasure" || exText.replace(/[（(][^）)]*[）)]/g, "").trim().length > 4;
+  afterAnswer(ok, ok
+    ? `<div class="fb ok">${face("ok")}<div class="txt"><b>せいかい！</b><span class="head"><em class="ans">${rb(ans[0], ans[1])}</em>${q.hint ? "（ヒントを見て正解）" : ""}</span>${wide ? `<span class="desc">${softBreak(exShow || q.explain)}</span>` : ""}${noteHtml(q.focus)}</div></div>`
+    : `<div class="fb ng">${face("ng")}<div class="txt"><span class="head"><b>ざんねん</b>　<span class="nw">正解は</span> <span class="nw"><em class="ans">${rb(ans[0], ans[1])}</em>。</span><wbr><span class="nw">キミが選んだのは</span> <span class="nw">${rb(pick[0], pick[1])}。</span></span>${wide ? `<span class="desc">${softBreak(exShow || q.explain)}</span>` : ""}${noteHtml(q.focus)}</div></div>`,
+    {kind: wide ? "wide" : "choice", burst: () => { const el = sheet.querySelector(".choice.right") || sheet.querySelector(".fb .face"); if (!el) return null; const r = el.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; }});
+}
+
+function handleTap(code) {
+  tapHandlers.forEach(cb => { try { cb(code); } catch(e){} });
+  if (mode === "home") return showInfo(code);
+  if (mode !== "quiz" || kindOf(quiz.q) !== "tap" || quiz.answered || !quiz.inArea.has(code)) return;
+  const q = quiz.q, ok = q.answers.includes(code);
+  quiz.answered = true; eyeOff();
+  const p = byCode(code), ans = byCode(q.answers[0]);
+  logAnswer(ok);
+  if (quiz.course.id === "prefName" && !ok) { store.miss[ans.code] = (store.miss[ans.code] || 0) + 1; save(); }
+  renderProgress();   // 出題文と枠はそのまま。枠の中だけ正誤に入れかえる
+  if (q.pinLL) showPinAt(q.pinLL, q.prefs[0]);   // 政令指定都市：答えたら、その市の場所をピンクの光で示す
+  if (ok) {
+    pathEl[code].classList.add("flash-ok");
+    quizTimeout(() => { pathEl[code].classList.remove("flash-ok"); pathEl[code].classList.add("ok"); }, 450);
+    afterAnswer(true, `<div class="fb ok">${face("ok")}<div class="txt">${q.top3 ? `<span class="head"><b>せいかい！</b> <em class="ans">${rb(ans.name, ans.kana)}</em>${rankYear(q.top3)}</span>` : `<b>せいかい！</b><span class="head"><em class="ans">${rb(ans.name, ans.kana)}</em></span>`}${q.top3 ? `${q.hint ? `<span class="desc">（ヒントを見て正解）</span>` : ""}${rankTable(q.top3, ans.code)}` : `<span class="desc">${q.hint ? "（ヒントを見て正解）" : ""}${softBreak(trimLead(q.explain, ans.name))}</span>${noteHtml(ans.code)}`}</div></div>`,
+      {kind: "tap", burst: () => { const r = pathEl[code].getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; }});
+  } else {
+    pathEl[code].classList.add("flash-ng"); showTag(code, p.short);
+    pathEl[ans.code].classList.add("miss");
+    JapanMap.highlightPrefecture(ans.code);
+    afterAnswer(false, `<div class="fb ng">${face("ng")}<div class="txt"><span class="head"><b>ざんねん</b>　<span class="nw">正解は</span> <span class="nw"><em class="ans">${rb(ans.name, ans.kana)}</em>。</span><span class="nw">キミが指したのは</span> <span class="nw">${p.name}。</span>${rankYear(q.top3)}</span>${q.top3 ? rankTable(q.top3, ans.code) : `<span class="desc">${softBreak(trimLead(q.explain, ans.name))}</span>${noteHtml(ans.code)}`}</div></div>`, {kind: "tap"});
+  }
+}
+
+// 総合問題のまちがえた一覧：もとのコースの書き方にそろえる
+// 結果の「まちがえた問題」などに出す、問題の短い名前（コースID・問題の key・答えの県から）
+function keyLabel(courseId, key, pref) {
+  const q = cqOf(key); if (!q) return String(key);
+  if (q.kind === "tap") return `${q.term}（${ITEM[q.ans].name}）`.replace(/\|/g, "");
+  if (q.kind === "arrow") return ITEM[q.id].name;
+  return `${q.text.replace(/<[^>]+>/g, "").replace(/は？$/, "")}：${q.choices[0]}`;
+}
+function result() {
+  sheet.classList.remove("inquiz");
+  cancelQuizTimers(); eyeOff(); clearNextTri();
+  Object.values(pathEl).forEach(p => p.classList.remove("flash-ok", "flash-ng", "reveal"));
+  pbar.innerHTML = ""; showFeature(null); showChart(null); showPin(null);
+  // 正解した県の色は、途中の遅延処理が取り消されても結果画面で付けそろえる
+  quiz.log.forEach(l => l.ok && l.tap && pathEl[l.pref].classList.add("ok"));
+  mode = "result"; svg.classList.remove("silo"); pinchGuide(); bgmStop(); combo.hidden = true; clearTag();
+  const course = quiz.course, total = quiz.qs.length, correct = quiz.log.filter(l => l.ok).length, clean = quiz.log.filter(l => l.ok && !l.hint).length;
+  const missed = quiz.log.filter(l => !l.ok);
+  rotFace(!somber(), total > 0 && correct / total >= 0.8);   // 8割以上〜パーフェクトなら、うれしい顔だけ。公害のステージでは顔を出さない
+  const r = rec(quiz.modeId, course.id);
+  const before = COURSES.filter(c => c.ready && inMode(c) && !unlocked(c)).map(c => c.id);
+  let newMaster = null, newStage = false;
+  if (quiz.stage) {
+    // 地方ステージを最後まで解いた。ヒントなしで全問正解ならそのステージに👑。全ステージ👑でコースの👑マスター
+    const area = quiz.area, s = r.stage[area.id] = Object.assign({complete: false, master: null}, r.stage[area.id]);
+    s.complete = true;
+    r.best[area.id] = Math.max(r.best[area.id] ?? 0, clean);
+    if (clean === total && !stageDone(course.id, area.id, "master")) { s.master = {at: Date.now()}; newStage = true; }
+    // 大きいステージをパーフェクトにしたら、その中にふくまれる小さいステージにも👑（2026-11-22）
+    //  ・No.1の県の「ぜんぶ」のように、ほかのステージの問題をぜんぶふくむとき（そのステージの問題がすべてヒントなし正解）
+    //  ・総合問題・県のシルエットのランダム10/20/30/47は、問題数が多いステージのパーフェクトで、それより少ないステージにも
+    if (clean === total) {
+      const got = new Set(quiz.log.filter(l => l.ok && !l.hint).map(l => String(l.key)));
+      stagesOf(course).forEach(a => {
+        if (a.id === area.id || stageDone(course.id, a.id, "master")) return;
+        const covered = a.n && area.n ? a.n <= area.n : !a.n && !area.n && (() => { const ks = quiz.type.make(a.codes, a).map(q => String(q.key)); return ks.length > 0 && ks.every(k => got.has(k)); })();
+        if (!covered) return;
+        const t = r.stage[a.id] = Object.assign({complete: false, master: null}, r.stage[a.id]);
+        t.complete = true; t.master = {at: Date.now(), by: area.id}; r.best[a.id] = Math.max(r.best[a.id] ?? 0, a.n || quiz.type.make(a.codes, a).length);
+      });
+    }
+    if (stagesOf(course).every(a => stageDone(course.id, a.id, "complete"))) r.complete = true;
+    if (stagesOf(course).every(a => stageDone(course.id, a.id, "master")) && !masterOf(course.id)) { newMaster = {at: Date.now(), clean: true}; r.master = newMaster; }
+  } else if (quiz.master) {
+    // ぜんぶの挑戦を最後まで解いた。47（または全都市）を重複なく、ヒントなしで全問正解したときだけ👑マスター
+    r.complete = true;
+    r.best.zenkoku = Math.max(r.best.zenkoku ?? 0, clean);
+    const keys = new Set(quiz.log.map(l => l.key));
+    if (clean === total && keys.size === total && total === fullCount(course.id) && !isMaster(r)) {
+      newMaster = {at: Date.now(), clean: true}; r.master = newMaster;
+    }
+  } else if (!quiz.opts.keys && !quiz.area.wide) {
+    r.best[quiz.area.id] = Math.max(r.best[quiz.area.id] ?? 0, clean);
+  }
+  save();
+  const opened = COURSES.filter(c => before.includes(c.id) && unlocked(c));
+  // まちがえた問題だけのやり直し（opts.keys）は、全部正解しても「パーフェクト」ではなく「クリア」
+  const retry = !!quiz.opts.keys;
+  const msg = newMaster ? `${ic("crown")}<span class="mt">${masterHtml(course.master, "！")}</span>` : newStage ? `${ic("crown")}${quiz.area.name}ステージ パーフェクト！` : retry && correct === total ? "クリア！" : clean === total ? "パーフェクト！" : correct === total ? "全問正解！ ヒントなしで\nマスターを目指そう！" : missed.length <= 2 ? "あと少し！ まちがえた問題を\nもう一回" : "まちがえた問題だけ、\nくりかえそう";   // 意味の区切りで改行（最初のすきまも改行になる）
+  const next = course.id === "weak" ? null : nextUnit(course, quiz.area, !!quiz.stage, retry);
+  const label = l => l.label || keyLabel(course.id, l.key, l.pref);
+  top_.innerHTML = `${titleBtn()}<div class="ask"><span class="meta"><span class="nm">${course.name}・${quiz.master ? "ぜんぶの挑戦" : quiz.stage ? `${quiz.area.name}ステージ` : quiz.area.name}</span><span class="num">けっか</span></span></div>${themeBtn()}${muteBtn()}`;
+  bindBar();
+  // 文の最初のすきま（タグの外）で改行する。王冠はSVGなので innerHTML で入れる
+  clearmsg.firstChild.innerHTML = msg.replace(/^((?:<[^>]*>|[^ <])*) /, "$1\n"); clearmsg.hidden = false;
+  sheet.innerHTML = `
+    <div class="score"><span class="big">${correct}<small style="font-size:1.2rem"> / ${total}</small></span><span class="msg">ヒントなし正解 ${clean}問・最高 ${quiz.maxCombo}れんぞく</span></div>
+    ${newStage || newMaster ? `<div class="modebar">${newStage ? `<span class="medal">${ic("crown")}${quiz.area.name}ステージ</span>` : ""}${newMaster ? `<span class="medal">${crown(course)}</span>` : ""}</div>` : ""}
+    ${opened.map(c => `<p class="hint"><b>「${c.name}」コースが開いたよ！</b></p>`).join("")}
+    ${missed.length ? `<h2>まちがえた問題</h2><div class="misslist">${missed.map(l => `<span>${label(l)}</span>`).join("")}</div>` : ""}
+    <div class="row">
+      ${missed.length ? `<button class="btn primary" id="retryMiss" type="button"><span class="nw">まちがえた問題だけ</span> <span class="nw">もう一回</span></button>` : ""}
+      ${course.id !== "weak" ? `<button class="btn${missed.length ? "" : " primary"}" id="retry" type="button">もう一回</button>` : weakDue().length ? `<button class="btn${missed.length ? "" : " primary"}" id="retry" type="button">つづきを復習</button>` : ""}
+      ${next ? `<button class="btn nextbtn" id="nextStage" type="button"><span>${next.label}</span><span class="nx">${NEXT2}${brkDot(next.name)}</span></button>` : ""}
+      <button class="btn" id="back" type="button">${course.id === "weak" ? "コース一覧にもどる" : "コースにもどる"}</button>
+    </div>`;
+  const area = quiz.area, opts = quiz.opts, missKeys = missed.map(l => l.key), prevQs = quiz.qs;
+  if (next) byId("nextStage").onclick = next.go;
+  if (missed.length) byId("retryMiss").onclick = () => startQuiz(course, area, area.codes, {keys: missKeys, prev: prevQs});
+  if (byId("retry")) byId("retry").onclick = () => course.id === "weak" ? startWeak() : startQuiz(course, area, area.codes, opts);
+  byId("back").onclick = () => course.id === "weak" ? home() : coursePage(course);
+  // 👑マスターを初めて取ったときだけ、称号をたたえる画面と花火を出す（cheered を記録して二度は出さない）
+  if (newMaster && !newMaster.cheered) { newMaster.cheered = true; save(); celebrateMaster(course); }
+  // ステージクリア・パーフェクトのとき：結果の札のまわりに花火を打ち上げ、クリアの音を鳴らす（👑マスターのときはお祝い画面のほうで鳴らす）
+  else if (newStage || (clean === total && !retry)) cheerClear();   // やり直しのクリアでは花火を出さない
+}
+
+// つぎのステージの「▶▶」（三角は横幅を高さの6割にして、すっきり見せる）
+// 結果画面の「つぎへ」：ステージ→つぎのステージ、地方ごとの練習→つぎの地方（最後はぜんぶの挑戦）、
+// 最後のステージ・ぜんぶの挑戦→つぎのコース（開いているものだけ）。まちがえた問題だけのやり直しのあとも同じ所へ進む
+function unitsOf(c) {
+  const type = QUIZ_TYPES[c.id];
+  return (c.stages ? stagesOf(c) : STAGES).filter(a => type.make(a.codes, a).length > 0);
+}
+function startUnit(c, a) { if (a.wide) startQuiz(c, a, a.codes, {master: true}); else startQuiz(c, a, a.codes, {stage: !!c.stages}); }
+function nextUnit(course, area, stage) {
+  const units = unitsOf(course), i = units.indexOf(area), zen = AREAS.find(a => a.wide);
+  if (i >= 0 && i + 1 < units.length) { const a = units[i + 1]; return {label: stage ? "つぎのステージ" : "つぎの図", name: a.name, go: () => startUnit(course, a)}; }
+  if (i >= 0 && !course.stages) return {label: "つぎは", name: "ぜんぶの挑戦", go: () => startUnit(course, zen)};
+  const k = COURSES.indexOf(course), nc = COURSES.slice(k + 1).find(c => c.ready && inMode(c) && unlocked(c));
+  if (!nc) return null;
+  const first = unitsOf(nc)[0];
+  return {label: "つぎのコース", name: nc.name, go: () => first ? startUnit(nc, first) : coursePage(nc)};
+}
+const NEXT2 = `<svg class="ic ic-next2" viewBox="0 0 14.4 12" aria-hidden="true"><path d="M0 0 7.2 6 0 12z M7.2 0 14.4 6 7.2 12z"/></svg>`;
+// クリアの花火と音：札のまわりで5回、少しずつずらして打ち上げる
+function cheerClear() {
+  sndClear();
+  const r = clearmsg.firstChild.getBoundingClientRect(), pts = [[0.1, 0.1], [0.9, 0.15], [0.5, -0.2], [0.2, 0.9], [0.8, 0.95]];
+  pts.forEach(([fx, fy], i) => setTimeout(() => { if (mode === "result") burst(r.left + r.width * fx, r.top + r.height * fy); }, 120 + i * 170));
+}
+// クリアの音：明るく駆け上がる5音のあと、きらきらを散らしてメジャーの和音で響かせる
+function sndClear() {
+  const a = audio(); if (!a) return;
+  const T = a.currentTime + 0.03;
+  const bell = (f, t, len, v) => {
+    const g = a.createGain(); g.connect(out); g.connect(rev);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(v * 0.3, t + len * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    [[f, "sine", 1], [f * 2, "sine", 0.3], [f * 1.003, "triangle", 0.4]].forEach(([fr, type, vv]) => {
+      const o = a.createOscillator(), og = a.createGain(); o.type = type; o.frequency.value = fr; og.gain.value = vv; o.connect(og); og.connect(g); o.start(t); o.stop(t + len + 0.05);
+    });
+  };
+  [783.99, 1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(f, T + i * 0.07, 0.5, 0.09));
+  for (let i = 0; i < 10; i++) bell(2600 + Math.random() * 2400, T + 0.35 + Math.random() * 0.6, 0.3, 0.03);
+  [523.25, 659.25, 783.99, 1046.5].forEach(f => bell(f, T + 0.4, 1.8, 0.05));
+}
+
+/* ---------- 👑マスター達成のお祝い画面（最初の一度だけ） ---------- */
+function celebrateMaster(course) {
+  const ov = document.createElement("div");
+  ov.className = "pin celebrate";
+  ov.innerHTML = `<div class="pin-box cele-box" role="dialog" aria-modal="true" aria-labelledby="celeTitle">
+    <div class="cele-crown" aria-hidden="true">${ic("crown")}</div>
+    <p class="cele-sub">称号ゲット！</p>
+    <b id="celeTitle" class="cele-title">${masterHtml(course.master)}</b>
+    <p class="hint" style="text-align:center"><span class="nw">「${course.name}」を</span><wbr><span class="nw">ヒントなしで全問正解！</span><br><span class="nw">キミは今日から </span><wbr><span class="nw">${course.master} だ！</span></p>
+    <button class="btn primary" type="button" id="celeOk" style="flex:none;width:100%">やったね！</button></div>`;
+  document.body.appendChild(ov);
+  sndFanfare();
+  // 花火：画面のあちこちで3秒ほど打ち上げる
+  let n = 0;
+  const shoot = () => {
+    if (!ov.isConnected || n >= 9) return;
+    n++; burst(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.12 + Math.random() * 0.45));
+    setTimeout(shoot, 330);
+  };
+  shoot();
+  ov.querySelector("#celeOk").onclick = () => ov.remove();
+  ov.querySelector("#celeOk").focus();
+}
+// ファンファーレ：ド・ミ・ソ・ドを駆け上がって、メジャーの和音を長く響かせる
+function sndFanfare() {
+  const a = audio(); if (!a) return;
+  const T = a.currentTime + 0.05;
+  const note = (f, t, len, v) => {
+    const g = a.createGain(); g.connect(out); g.connect(rev);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(v * 0.5, t + len * 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    [[f, "triangle", 1], [f * 2, "sine", 0.25], [f * 1.004, "sawtooth", 0.08]].forEach(([fr, type, vv]) => {
+      const o = a.createOscillator(), og = a.createGain(); o.type = type; o.frequency.value = fr; og.gain.value = vv; o.connect(og); og.connect(g); o.start(t); o.stop(t + len + 0.05);
+    });
+  };
+  [[523.25, 0], [659.25, 0.14], [783.99, 0.28], [1046.5, 0.42]].forEach(([f, d]) => note(f, T + d, 0.22, 0.12));
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(f => note(f, T + 0.62, 2.2, 0.07));
+}
+
+window.addEventListener("load", home);
+if (document.readyState === "complete") home();
+</script>
