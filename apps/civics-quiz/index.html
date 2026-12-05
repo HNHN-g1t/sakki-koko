@@ -18,7 +18,7 @@
    --brand と --on-brand はダークでも変えない（黄色の上の文字は常に墨。白やクリームの上に黄色の文字は置かない） */
 :root{
   --brand:#FED003; --on-brand:#282727; --pin:#FF4FA3; --mount:#2FA35A; --volcano:#E53935;   /* 山地・山脈の線の緑 */
-  --tri-edge:#4A4745; --tri-shine:#FFF47E; --zero-shine:#FFF47E;   /* つぎへの三角：グレーのふちと文字（地は --brand。ダークでも同じ） */
+  --tri-edge:#4A4745; --tri-shine:#FFF47E; --zero-shine:#FFF47E; --arr-shine:#FFFFFF;   /* つぎへの三角：グレーのふちと文字（地は --brand。ダークでも同じ） */
   --ink:#282727; --paper:#EEEDEA; --cream:#F4EBDF; --sea:#D3DDE2; --bg:#E2E1DD;   /* ライトは真っ白をやめ、目にやさしいライトグレー */
   --muted:#5A5654; --line-soft:#C7C4C0; --off:#DAD9D5;
   --ok:#1E7B45; --ng:#C23A2B; --on-strong:#FFFFFF; --ok-soft:#CBEBD6; --ng-soft:#F9D4CD;
@@ -154,7 +154,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:4
 .rotface img{display:block;width:100%;height:100%}
 /* ぜんぶの挑戦：ピンチで拡大できることを教える。指を広げる手の絵＋「かくだい」（点滅は、ぼかさず・透けさせず、パッと消えてパッと出る）。
    ある程度拡大したら消し、最初の大きさまで戻したらまた出す（pinchGuide） */
-.pinchg{position:absolute;right:calc(var(--s16) + env(safe-area-inset-right,0px));bottom:calc(var(--r-sheet) + var(--s32) + var(--s8) + 64px + var(--s16));
+.pinchg{position:absolute;left:calc(var(--s16) - 6px + env(safe-area-inset-left,0px));top:calc(var(--s16) + 64px + var(--s16));
   width:76px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:2}
 .pinchg[hidden]{display:none}
 .pinchg svg{width:72px;height:69px;overflow:visible}
@@ -271,6 +271,10 @@ svg:not(.explore) .region-line{display:none}
 .far .labels{opacity:0}   /* 図をぜんぶ見せているとき（ホーム）は字が小さすぎるので出さない */
 .ask-arrow:not(.show-labels) .labels text.arr{display:none}   /* 「光る矢印のはたらきは？」の問題では、答えまで矢印の名前を隠す（目のボタンで見られる） */
 .pref.arrow{stroke-linejoin:miter}
+/* 問題の光る矢印：つぎへの三角と同じ「キラッ」。白い太い帯＋細い帯が、矢印の根もとから先へ横切ってくり返す（arrowShine） */
+.ashine{pointer-events:none}
+.ashine rect{fill:var(--arr-shine);shape-rendering:crispEdges}
+.ashine .edge{fill:none;stroke:var(--ink);stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:miter}
 .labels text{font-family:var(--body);font-weight:700;fill:var(--ink);stroke:var(--cream);stroke-width:3px;paint-order:stroke;vector-effect:non-scaling-stroke;text-anchor:middle;dominant-baseline:central}
 .labels text.off{display:none}
 .labels text.arr{font-size:.85em}
@@ -283,12 +287,12 @@ svg:not(.explore) .region-line{display:none}
 .tag rect{fill:var(--ng)}
 
 /* 目ボタン：墨の丸に黄色の目。押している間は黄色の丸に墨の目で4px沈む */
-.eye{position:absolute;right:calc(var(--s16) + env(safe-area-inset-right,0px));bottom:calc(var(--r-sheet) + var(--s32) + var(--s8));width:64px;height:64px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--on-brand);color:var(--brand);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:none;padding:0}
+.eye{position:absolute;left:calc(var(--s16) + env(safe-area-inset-left,0px));top:var(--s16);width:64px;height:64px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--on-brand);color:var(--brand);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:none;padding:0}
 .eye svg{width:34px;height:34px}
 /* 「おしてる間だけ」は押している間だけ、ボタンの上に出す */
 .eye.on .cap{display:block}
 .eye.on{background:var(--brand);color:var(--on-brand);transform:translateY(4px);box-shadow:none}
-.eye .cap{display:none;position:absolute;right:0;bottom:calc(100% + 8px);font-size:var(--fs12);font-weight:700;color:var(--ink);white-space:nowrap;background:var(--paper);border:1.5px solid var(--ink);padding:1px var(--s8);border-radius:var(--r-pill)}
+.eye .cap{display:none;position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);font-size:var(--fs12);font-weight:700;color:var(--ink);white-space:nowrap;background:var(--paper);border:1.5px solid var(--ink);padding:1px var(--s8);border-radius:var(--r-pill)}
 .combo{position:absolute;left:50%;top:var(--s16);transform:translateX(-50%);font-family:var(--display);font-size:var(--fs20);color:var(--on-brand);background:var(--brand);border:var(--bw) solid var(--on-brand);padding:var(--s4) var(--s16);border-radius:var(--r-pill);pointer-events:none}
 .combo.pop{animation:pop .3s ease-out 1}
 /* 雨温図の札：地図の上に出す。棒＝降水量（川の青）、折れ線＝平均気温（赤） */
@@ -998,6 +1002,24 @@ const NS = "http://www.w3.org/2000/svg";
 const svg = document.getElementById("map");
 const gPrefs = document.getElementById("prefs"), gLabels = document.getElementById("labels"), gTag = document.getElementById("tag");
 const pathEl = {}, labelEl = {}, boxOf = {};
+// 光る矢印のキラッ：矢印の形で切りぬいた中を、白い帯（太い・細い）が根もとから先へ横切る。帯は矢印の向きに対してななめ
+
+function arrowShine(code) {
+  document.getElementById("ashine")?.remove(); document.getElementById("ashineClip")?.remove();
+  const p = code && pathEl[code]; if (!p) return;
+  const pts = p.getAttribute("d").slice(1, -1).split("L").map(t => t.split(",").map(Number));
+  if (pts.length < 7) return;
+  const x0 = (pts[0][0] + pts[6][0]) / 2, y0 = (pts[0][1] + pts[6][1]) / 2, [x1, y1] = pts[3];
+  const L = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+  const defs = svg.querySelector("defs") || svg.insertBefore(document.createElementNS(NS, "defs"), svg.firstChild);
+  const cp = document.createElementNS(NS, "clipPath"); cp.id = "ashineClip";
+  const cpp = document.createElementNS(NS, "path"); cpp.setAttribute("d", p.getAttribute("d")); cp.appendChild(cpp); defs.appendChild(cp);
+  const g = document.createElementNS(NS, "g"); g.id = "ashine"; g.setAttribute("class", "ashine");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const move = reduce ? "" : `<animateTransform attributeName="transform" type="translate" values="-34 0;${(L + 24).toFixed(1)} 0;${(L + 24).toFixed(1)} 0" keyTimes="0;.55;1" calcMode="spline" keySplines=".25 .1 .4 1;0 0 1 1" dur="1.73s" repeatCount="indefinite"/>`;
+  g.innerHTML = `<g clip-path="url(#ashineClip)"><g transform="translate(${x0.toFixed(1)} ${y0.toFixed(1)}) rotate(${ang.toFixed(1)})"><g transform="translate(${reduce ? (L / 2).toFixed(1) : -34} 0)">${move}<rect x="-14" y="-40" width="14" height="80" transform="skewX(-24)"/><rect x="5" y="-40" width="6" height="80" transform="skewX(-24)"/></g></g></g><path class="edge" d="${p.getAttribute("d")}"/>`;
+  p.after(g);
+}
 // 機関・権利（角丸の四角）と矢印。名前は目のボタンを押している間だけ（4択の問題では機関の名前だけいつも出す）
 PATHS.forEach(o => {
   const p = document.createElementNS(NS, "path");
@@ -1062,12 +1084,12 @@ function setView(x, y, w) {
 let fitToken = 0;
 // 範囲 bb を画面に合わせたときの表示（右下の目ボタンにかからないよう、下を少しあけて合わせる）
 function fitTarget(bb) {
-  const b = box(), R = Math.min(88, b.h * 0.2), ar = b.w / (b.h - R), pad = 0.03;   // 下は目のボタンの高さぶんあける
+  const b = box(), R = Math.min(88, b.h * 0.2), ar = b.w / (b.h - R), pad = 0.03;   // 上は目のボタン（左上）の高さぶんあける
   let w = bb[2]-bb[0], h = bb[3]-bb[1];
   w *= 1+pad*2; h *= 1+pad*2;
   if (w / h < ar) w = h * ar;
   const cx = (bb[0]+bb[2])/2, cy = (bb[1]+bb[3])/2, Hfree = w / ar;
-  return {x: cx - w/2, y: cy - Hfree/2, w};
+  return {x: cx - w/2, y: cy - Hfree/2 - R * w / b.w, w};
 }
 let fitBaseW = 0;   // アプリが最後に合わせた表示の幅（ピンチの案内の基準）
 function fitBox(bb, animate=true) {
@@ -1186,7 +1208,7 @@ let tapHandlers = [];
 const JapanMap = {
   onPrefectureTap(cb){ tapHandlers.push(cb); },
   setPrefectureColor(code, color){ pathEl[code].style.fill = color; },
-  resetColors(){ Object.values(pathEl).forEach(p => { p.style.fill = ""; p.classList.remove("sel","ok","miss","flash-ok","flash-ng","reveal","off"); }); },
+  resetColors(){ arrowShine(null); Object.values(pathEl).forEach(p => { p.style.fill = ""; p.classList.remove("sel","ok","miss","flash-ok","flash-ng","reveal","off"); }); },
   highlightPrefecture(code){ const p = pathEl[code]; p.classList.remove("reveal"); void p.getBBox(); p.classList.add("reveal"); toFront(code); },
   zoomToPrefecture(code){ fitBox(boxOf[code]); },
   getPrefecture(code){ return byCode(code); },
@@ -1890,6 +1912,7 @@ function nextQ() {
       fitLater([cx - h, cy - h, cx + h, cy + h]);
     } else {
       if (q.focus) pathEl[q.focus].classList.add("sel");
+      arrowShine(q.arrowQ ? q.focus : null);
       // 首都・歴史の場所・大陸・地形は、その場所をピンクの光で示す
       if (q.pinLL) showPinAt(q.pinLL, q.focus); else showPin(q.pin);
       // 問題の場所（光る印）を画面のまん中にして、その国が入るほどよい大きさで見せる
@@ -1984,7 +2007,7 @@ function noteHtml(code) {
 //   kind:"tap"    … 左に正誤の文、右に「つぎへ」
 function afterAnswer(ok, html, opt = {}) {
   const q = quiz.q;
-  svg.classList.remove("ask-arrow"); eye.hidden = true;   // 答えたら矢印の名前も出す
+  svg.classList.remove("ask-arrow"); eye.hidden = true; arrowShine(null);   // 答えたら矢印の名前も出す
   if (q.silo) svg.classList.remove("silo");   // 答えたら、ふつうの地図にもどして場所を見せる
   if (ok) {
     sndOk(q.hint ? 1 : quiz.combo + 1);   // 正解が続くほど高く・長く・華やかに（ヒントを見た正解は1回目の音）
@@ -1993,7 +2016,7 @@ function afterAnswer(ok, html, opt = {}) {
     const qEl = sheet.querySelector(".ask .q");
     // 公害のステージでは、病気に苦しんだ人のことなので、キャラは出さない（笑った顔を出さない）
     if (somber()) {}
-    else if (opt.kind !== "wide") { if (!sheet.querySelector(".cface")) sheet.insertAdjacentHTML("beforeend", `<span class="cface" aria-hidden="true"><img src="${qfUrl(qfTake())}" alt=""></span>`); }
+    // 公民の図は、右下だと解説にかぶるので、どの問題でも問題文の最後（？のすぐ右）に出す（2026-12-05 ユーザーの希望）
     else if (qEl && !qEl.querySelector(".qface")) { qEl.insertAdjacentHTML("beforeend", `\u2060<span class="qface" aria-hidden="true"><img src="${qfUrl(qfTake())}" alt=""></span>`); placeQFace(qEl); }
     if (q.hint) quiz.combo = 0; else { quiz.combo++; quiz.maxCombo = Math.max(quiz.maxCombo, quiz.combo); }
     if (quiz.combo >= 2) { combo.textContent = `${quiz.combo}れんぞく！`; combo.hidden = false; combo.classList.remove("pop"); void combo.offsetWidth; combo.classList.add("pop"); }
