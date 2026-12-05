@@ -273,7 +273,11 @@ svg:not(.explore) .region-line{display:none}
 .pref.arrow{stroke-linejoin:miter}
 .labels text{font-family:var(--body);font-weight:700;fill:var(--ink);stroke:var(--cream);stroke-width:3px;paint-order:stroke;vector-effect:non-scaling-stroke;text-anchor:middle;dominant-baseline:central}
 .labels text.off{display:none}
-.labels text.arr{font-size:.85em}   /* 矢印の名前は少し小さく（ならんだ矢印のあいだに収める） */
+.labels text.arr{font-size:.85em}
+/* ヒント：目のボタンを押している間、箱の名前を少し上げ、その下にはたらきを小さく出す */
+.labels text.hint{display:none;font-size:.72em;fill:var(--muted)}
+.show-labels .labels text.hint{display:block;transform:translateY(.82em)}
+.show-labels .labels text.node.has-hint{transform:translateY(-.4em)}   /* 矢印の名前は少し小さく（ならんだ矢印のあいだに収める） */
 .tag{pointer-events:none}
 .tag text{font-family:var(--body);font-weight:700;fill:var(--on-strong);text-anchor:middle;dominant-baseline:central}
 .tag rect{fill:var(--ng)}
@@ -590,7 +594,7 @@ svg:not(.explore) .region-line{display:none}
       <span>かくだい</span>
     </div>
     <div class="dbgdock" id="dbgdock"></div>
-    <button class="eye" id="eye" type="button" aria-label="押している間だけ矢印の名前を表示">
+    <button class="eye" id="eye" type="button" aria-label="押している間だけヒントを表示">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
       <span class="cap">おしてる間だけ</span>
     </button>
@@ -633,6 +637,16 @@ const MODES = [
 const modeOf = id => MODES.find(m => m.id === id);
 
 /* ---------- 矢印のはたらき（光る矢印の名前を4択） ---------- */
+/* 目のボタン（ヒント）を押している間、機関・権利の箱の中に出す短いはたらき（10字まで）。ヒントを見た正解は👑に数えない */
+const NODE_HINTS = {
+  kokkai: "法律をつくる", naikaku: "法律にもとづく政治", saiban: "争いを法で解決", kokumin: "選挙で代表を選ぶ",
+  shugiin: "任期4年・解散あり", sangiin: "任期6年・解散なし", ryoin: "両院の意見を調整",
+  shucho: "知事・市町村長", gikai: "地方の議員の集まり", senkan: "選挙を管理する", kansa: "お金の使い方を調べる", jumin: "その地域に住む人",
+  seifu: "国・地方公共団体", kakei: "個人や家族の生活", kigyo: "ものを生産する",
+  un_sokai: "全加盟国が集まる", un_anpo: "平和と安全を守る", un_jimu: "国連の仕事を運営", un_icj: "オランダのハーグ",
+  un_keisha: "経済・社会の問題", un_unesco: "教育・科学・文化", un_who: "人々の健康を守る", un_unicef: "子どもを守る",
+  jk_byodo: "差別されない", jk_jiyu: "自由に考え行動", jk_shakai: "人間らしく生きる", jk_sansei: "政治に参加する", jk_seikyu: "救いを求める", jk_new: "社会の変化で生まれた",
+};
 const ARROW_NOTES = {
   a_shimei: "国会は、国会議員の中から内閣総理大臣を指名する。任命するのは天皇。",
   a_fushinnin: "衆議院が内閣不信任を決議すると、内閣は10日以内に衆議院を解散するか、総辞職しなければならない。",
@@ -993,11 +1007,18 @@ PATHS.forEach(o => {
   const t = document.createElementNS(NS, "text");
   t.setAttribute("x", o.l[0]); t.setAttribute("y", o.l[1]); t.textContent = o.name; t.setAttribute("class", o.kind === "node" ? "node" : "arr");
   if (o.rot) t.setAttribute("transform", `rotate(${o.rot} ${o.l[0]} ${o.l[1]})`);
+  if (NODE_HINTS[o.id]) {
+    t.classList.add("has-hint");
+    const h = document.createElementNS(NS, "text");
+    h.setAttribute("x", o.l[0]); h.setAttribute("y", o.l[1]); h.setAttribute("class", "hint"); h.textContent = NODE_HINTS[o.id];
+    gLabels.appendChild(h);
+  }
   gLabels.appendChild(t); labelEl[o.c] = t;
 });
 const chartEl = document.getElementById("chart");
 // 目のボタンは、矢印の名前を隠している問題（矢印のはたらき）のときだけ出す
-const showChart = () => { chartEl.hidden = true; chartEl.innerHTML = ""; const on = !!(quiz && quiz.q && quiz.q.arrowQ && !quiz.answered); svg.classList.toggle("ask-arrow", on); eye.hidden = !on; };
+// 目のボタン（ヒント）は、答える前の問題でいつも出す。矢印のはたらきの問題では、答えまで矢印の名前を隠す
+const showChart = () => { chartEl.hidden = true; chartEl.innerHTML = ""; const live = !!(quiz && quiz.q && !quiz.answered); svg.classList.toggle("ask-arrow", live && !!quiz.q.arrowQ); eye.hidden = !live; };
 const showFeature = () => {};
 let insetShown = false;
 
@@ -1024,12 +1045,13 @@ let view = {x:-20, y:-20, w:2040, h:1340};
 function box() { const r = svg.getBoundingClientRect(); return {w: Math.max(r.width,1), h: Math.max(r.height,1), l:r.left, t:r.top}; }
 function apply() {
   svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
-  const fs = Math.max(8, Math.min(30, view.w / 24));   // 図1枚を見せたとき、機関の名前がスマホで16pxくらいになる大きさ
+  const fs = Math.max(8, Math.min(26, view.w / 24));   // 図1枚を見せたとき、機関の名前がスマホで16pxくらいになる大きさ
   gLabels.setAttribute("font-size", fs.toFixed(1));
   gTag.setAttribute("data-fs", fs);
   const s = view.w / box().w;
   svg.classList.toggle("zooms-off", view.w < 900);
-  svg.classList.toggle("far", view.w > 1100);
+  // 名前は、画面の上で字が9px以上になるときだけ出す（ホームで6つの図をならべた小さい表示では出さない。横長の画面でも図1枚なら出す）
+  svg.classList.toggle("far", fs * box().w / view.w < 9);
   zoomEls.forEach(g => g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${s})`));
   if (typeof pinchGuide === "function") pinchGuide();
 }
@@ -1040,7 +1062,7 @@ function setView(x, y, w) {
 let fitToken = 0;
 // 範囲 bb を画面に合わせたときの表示（右下の目ボタンにかからないよう、下を少しあけて合わせる）
 function fitTarget(bb) {
-  const b = box(), R = Math.min(40, b.h * 0.1), ar = b.w / (b.h - R), pad = 0.03;
+  const b = box(), R = Math.min(88, b.h * 0.2), ar = b.w / (b.h - R), pad = 0.03;   // 下は目のボタンの高さぶんあける
   let w = bb[2]-bb[0], h = bb[3]-bb[1];
   w *= 1+pad*2; h *= 1+pad*2;
   if (w / h < ar) w = h * ar;
@@ -1880,7 +1902,7 @@ function nextQ() {
     const owner = quiz;
     sheet.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { if (quiz === owner && mode === "quiz") answerChoice(+b.dataset.j); });
   } else {
-    sheet.innerHTML = `${askBlock()}<div class="qslot tap" id="qslot"><p class="hint">図の中の答えをタップしてね。</p></div>`;
+    sheet.innerHTML = `${askBlock()}<div class="qslot tap" id="qslot"><p class="hint">図の中の答えをタップしてね。わからない時は目のボタン（押している間だけヒント）。</p></div>`;
   }
 }
 

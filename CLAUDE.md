@@ -55,7 +55,7 @@ main に push すると、Vercel（`vercel.json`）と GitHub Actions（`.github
 - 地図のつなぎ目（西経30度）は、template.html の `.seam`（海の色へのぼかしの帯）で切り口の縦の線を隠す。拡大してつなぎ目の近くを見ているときだけ、左右のはしにワープの三角（`#warpE`・`#warpW`）が出る
 - 国名は `paths.json` の `l`（国の中でふちからいちばん遠い点）に置く。`lr` はその点から左右上下のふちまでの長さで、国名が収まらないときは template.html の `LEADER` の向きに国名を出して引き出し線を引く（表にない国は上）。国を足したら、各州の画面で国名が重ならないか見る
 - 世界地図の問題（国・首都・地形・歴史の場所）は template.html の QC_RAW・CONTINENTS・TERRAIN・HISTORY。首都・歴史の印は、その国の形の内側にあるかを確認テストで見る（海に落ちたものは陸へ少し寄せて、理由をコメントに書く）
-- 公民の図 `data/paths.json` は `tools/build_figs.py` で作る（6つの図。機関＝node、矢印＝arrow。矢印の名前は矢印の向きにそって置く）。問題は template.html の CQ_RAW と ARROW_NOTES。機関・矢印の名前はいつも出す（ユーザーの希望）。「光る矢印のはたらきは？」の問題だけ、答えるまで矢印の名前を隠す（`.ask-arrow`。目のボタンはこのときだけ出る）
+- 公民の図 `data/paths.json` は `tools/build_figs.py` で作る（6つの図。機関＝node、矢印＝arrow。矢印の名前は矢印の向きにそって置く）。問題は template.html の CQ_RAW と ARROW_NOTES。機関・矢印の名前はいつも出す（ユーザーの希望。PC の横長の画面でも）。「光る矢印のはたらきは？」の問題だけ、答えるまで矢印の名前を隠す（`.ask-arrow`）。目のボタンはどの問題でも出し、押している間は箱の中に `NODE_HINTS` のはたらき（10字まで）を出す
 
 ## タイトル画面（site/index.html）
 
