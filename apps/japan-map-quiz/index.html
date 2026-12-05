@@ -538,6 +538,17 @@ svg:not(.explore) .region-line{display:none}
 .choice:disabled{cursor:default}
 .choice.right{background:var(--ok);border-color:var(--ok);color:var(--on-strong)} .choice.right small{color:var(--on-strong)}
 .choice.wrong{background:var(--ng);border-color:var(--ng);color:var(--on-strong)} .choice.wrong small{color:var(--on-strong)}
+/* 年代ならべかえ：タップした順の番号（ボタンの左上の丸）と、答えのあとの正しい順の一覧 */
+.choice{position:relative}
+.choice.picked{background:var(--ok-soft);border-color:var(--ok)}
+.choice .seqno{position:absolute;left:6px;top:6px}
+.seqno{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--ok);color:var(--on-strong);font-size:var(--fs14);font-weight:700;line-height:1}
+.fb .txt .seqlist{display:block;margin-top:2px}
+.fb .txt .seqlist .seqrow{display:flex;align-items:center;gap:6px;padding:1px 0;color:var(--ink);font-size:var(--fs16);font-weight:700;line-height:1.35}
+.fb .txt .seqrow b.seqno{display:inline-grid;flex:none;width:1.4em;height:1.4em;font-size:var(--fs14)}
+.fb .txt .seqrow .yr{display:inline;flex:none;min-width:3.7em;text-align:right;white-space:nowrap;color:var(--ink)}
+.fb .txt .seqrow .ev{display:inline;min-width:0;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.fb .txt .seqrow.miss .ev{text-decoration:underline;text-decoration-color:var(--ng);text-decoration-thickness:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -739,6 +750,15 @@ const QUIZ_TYPES = {
       const agri = pick(inds.filter(q => ["yasai", "farm", "fruit", "veg", "chiku", "sea"].includes(q.cat)), 2), make = pick(inds.filter(q => ["maker", "semi", "craft"].includes(q.cat)), 2);
       return [...cap, ...ter, ...agri, ...make];
     }
+  },
+  order: {
+    title: "年代ならべかえ", kind: "choice",
+    // 4つのできごとを古い順にタップする。choices は古い順（3つ目は年）。ボタンの並びは毎回まぜる
+    make: (codes, area) => ORDER_SETS.filter(o => !area || !area.cat || o.stage === area.cat).map(o => {
+      const evs = o.ids.map(id => ORDER_EV[id]).sort((a, b) => a.y - b.y);
+      return { key: o.key, prefs: [], seq: true, sub: "", choices: evs.map(e => [e.name, "", `${e.y}年`]), correct: evs[0].name,
+        text: "<em>古い順</em>にタップしよう", explain: "" };
+    })
   },
   history: {
     title: "歴史の場所", kind: "choice",
@@ -1165,6 +1185,60 @@ const HISTORY = [
 const historyOf = id => HISTORY.find(h => h.id === id);
 
 
+/* ---------- 年代ならべかえ（4つのできごとを古い順にタップする） ----------
+   [id, 年（並べる順に使う数）, できごと]。同じステージの中で年がかぶらないようにする（同じ年のできごとは1つだけ入れる）。
+   問題は、年の順にならべたできごとを4つずつ（2つずらしながら）区切って作る。となりあうできごとなので、年が近くてまぎらわしい。
+   「総まとめ」は、4つの時代から1つずつ取る */
+const ORDER_ERAS = {
+  kodai: ["古代", [
+    ["na", 57, "奴国の王が漢に使い"], ["himiko", 239, "卑弥呼が魏に使い"], ["sessho", 593, "聖徳太子が摂政になる"], ["kenzui", 607, "小野妹子を隋に送る"],
+    ["taika", 645, "大化の改新"], ["jinshin", 672, "壬申の乱"], ["taiho", 701, "大宝律令"], ["heijo", 710, "平城京に都を移す"],
+    ["konden", 743, "墾田永年私財法"], ["daibutsu", 752, "東大寺の大仏の開眼"], ["heiankyo", 794, "平安京に都を移す"], ["kento", 894, "遣唐使の停止"],
+    ["michinaga", 1016, "藤原道長が摂政になる"], ["insei", 1086, "白河上皇が院政を始める"], ["kiyomori", 1167, "平清盛が太政大臣になる"], ["dannoura", 1185, "壇ノ浦の戦い"]]],
+  chusei: ["中世", [
+    ["yoritomo", 1192, "源頼朝が征夷大将軍になる"], ["jokyu", 1221, "承久の乱"], ["goseibai", 1232, "御成敗式目"], ["bunei", 1274, "文永の役"],
+    ["koan", 1281, "弘安の役"], ["tokusei", 1297, "永仁の徳政令"], ["kenmu", 1334, "建武の新政"], ["takauji", 1338, "足利尊氏が征夷大将軍になる"],
+    ["nanboku", 1392, "南北朝の統一"], ["kango", 1404, "勘合貿易が始まる"], ["shocho", 1428, "正長の土一揆"], ["onin", 1467, "応仁の乱"],
+    ["teppo", 1543, "鉄砲が伝わる"], ["xavier", 1549, "キリスト教が伝わる"], ["muromachi", 1573, "室町幕府がほろびる"], ["honnoji", 1582, "本能寺の変"],
+    ["katana", 1588, "刀狩令"], ["bunroku", 1592, "朝鮮に出兵（文禄の役）"]]],
+  kinsei: ["江戸", [
+    ["sekigahara", 1600, "関ケ原の戦い"], ["edobakufu", 1603, "江戸幕府を開く"], ["buke", 1615, "武家諸法度を出す"], ["sankin", 1635, "参勤交代を制度にする"],
+    ["shimabara", 1637, "島原・天草一揆"], ["porutoga", 1639, "ポルトガル船の来航を禁止"], ["dejima", 1641, "オランダ商館を出島に移す"], ["kyoho", 1716, "享保の改革"],
+    ["tanuma", 1772, "田沼意次が老中になる"], ["kansei", 1787, "寛政の改革"], ["ikokusen", 1825, "異国船打払令"], ["oshio", 1837, "大塩平八郎の乱"],
+    ["tenpo", 1841, "天保の改革"], ["perry", 1853, "ペリーが浦賀に来航"], ["washin", 1854, "日米和親条約"], ["tsusho", 1858, "日米修好通商条約"],
+    ["taisei", 1867, "大政奉還"]]],
+  kindai: ["明治・大正", [
+    ["gokajo", 1868, "五箇条の御誓文"], ["haihan", 1871, "廃藩置県"], ["gakusei", 1872, "学制の公布"], ["chiso", 1873, "地租改正"],
+    ["seinan", 1877, "西南戦争"], ["naikaku", 1885, "内閣制度ができる"], ["teikoku", 1889, "大日本帝国憲法の発布"], ["gikai", 1890, "第1回帝国議会"],
+    ["nisshin", 1894, "日清戦争"], ["nichiei", 1902, "日英同盟"], ["nichiro", 1904, "日露戦争"], ["heigo", 1910, "韓国併合"],
+    ["kanzei", 1911, "関税自主権の回復"], ["ww1", 1914, "第一次世界大戦"], ["kome", 1918, "米騒動"], ["futsu", 1925, "普通選挙法"]]],
+  gendai: ["昭和〜平成", [
+    ["manshu", 1931, "満州事変"], ["goichigo", 1932, "五・一五事件"], ["niniroku", 1936, "二・二六事件"], ["nicchu", 1937, "日中戦争"],
+    ["taiheiyo", 1941, "太平洋戦争"], ["potsdam", 1945, "ポツダム宣言の受諾"], ["nkenpo", 1946, "日本国憲法の公布"], ["sanfran", 1951, "サンフランシスコ平和条約"],
+    ["kokuren", 1956, "国際連合に加盟"], ["olympic", 1964, "東京オリンピック"], ["nikkan", 1965, "日韓基本条約"], ["okinawa", 1972, "沖縄の日本復帰"],
+    ["sekiyu", 1973, "石油危機"], ["heiwa", 1978, "日中平和友好条約"], ["hanshin", 1995, "阪神・淡路大震災"], ["higashi", 2011, "東日本大震災"]]],
+};
+const ORDER_EV = {};
+Object.entries(ORDER_ERAS).forEach(([era, [, evs]]) => evs.forEach(([id, y, name]) => ORDER_EV[id] = {id, era, y, name}));
+const ORDER_STAGES = [...Object.entries(ORDER_ERAS).map(([id, [name]]) => ({id, name})), {id: "mix", name: "総まとめ"}];
+// ステージごとの問題（できごと4つの組）。key はできごとの id を「+」でつないだもの
+const ORDER_SETS = (() => {
+  const out = [], eras = Object.keys(ORDER_ERAS);
+  eras.forEach(era => {
+    const evs = ORDER_ERAS[era][1].map(e => e[0]), starts = [];
+    for (let i = 0; i + 3 < evs.length; i += 2) starts.push(i);
+    if (starts[starts.length - 1] + 4 < evs.length) starts.push(evs.length - 4);
+    starts.forEach(i => out.push({stage: era, ids: evs.slice(i, i + 4)}));
+  });
+  for (let k = 0; k < 8; k++) {
+    const four = eras.slice(k % 2, k % 2 + 4);
+    out.push({stage: "mix", ids: four.map((era, j) => { const evs = ORDER_ERAS[era][1]; return evs[(k * 3 + j * 5) % evs.length][0]; })});
+  }
+  return out.map(o => Object.assign(o, {key: o.ids.join("+")}));
+})();
+const orderLabel = key => String(key).split("+").map(id => (ORDER_EV[id] || {}).name).join("→");
+
+
 /* ---------- No.1の県（農作物・畜産で全国1位が多い県）：県に寄せたまま、その県が全国1位のものを4択で続けて聞く ----------
    全国1位が2つ以上ある県。順位は国の統計で確かめたもの（野菜は農林水産省「野菜生産出荷統計」令和5・6年産の都道府県別表〔e-Stat〕、果樹・畜産・茶などは INDUSTRY と同じ出典）。
    note の「注」は、2位との差が小さく年で入れかわりうるもの・よくある思いちがい（1位ではないもの）。
@@ -1529,6 +1603,10 @@ const COURSES = [
   {id:"history", track:"history", name:"歴史の場所", master:"歴史の場所マスター", from:"g5", ready:true, stages:true,
    stageList:Object.entries(HISTORY_ERAS).map(([id, name]) => ({id, cat:id, name, codes:range(1,47)})),
    rules:[`時代ごとの${Object.keys(HISTORY_ERAS).length}ステージ（全${HISTORY.length}か所）。地図の光る場所が何かを4択で答える`, "ステージ👑：そのステージをヒントなしで全問正解",
+          "👑マスター：すべてのステージ👑", "完了：すべてのステージを最後まで解く"]},
+  {id:"order", track:"history", name:"年代ならべかえ", master:"年代ならべかえマスター", from:"g5", ready:true, stages:true,
+   stageList:ORDER_STAGES.map(st => ({id:st.id, cat:st.id, name:st.name, codes:range(1,47)})),
+   rules:[`${ORDER_STAGES.length}ステージ（全${ORDER_SETS.length}問）。4つのできごとを古い順にタップする。1つでもまちがえたら、そこで不正解`, "古代は平安時代まで、中世は鎌倉〜安土桃山時代。総まとめは4つの時代から1つずつ", "ステージ👑：そのステージをヒントなしで全問正解",
           "👑マスター：すべてのステージ👑", "完了：すべてのステージを最後まで解く"]},
   {id:"treasure", track:"history", name:"国宝・世界遺産", master:"国宝・世界遺産マスター", from:"g5", ready:true, stages:true,
    stageList:Object.entries(TREASURE_STAGES).map(([id, st]) => ({id, cat:id, name:st.name, codes:range(1,47)})),
@@ -2751,6 +2829,9 @@ function nextQ() {
       const tf = TERRAIN.find(f => f.id === q.feature), b = tf.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
       const h = Math.max(b[2] - b[0], b[3] - b[1], tf.cat === "lake" ? 80 : ["land", "coast", "hanto", "island", "volcano", "basin"].includes(tf.cat) ? 110 : 160) / 2;   // 地形の用語・海岸は小さい形が多いので少し寄せる
       fitLater([cx - h, cy - h, cx + h, cy + h]);
+    } else if (q.seq) {
+      // 年代ならべかえ：地図は全国のまま。タップした順を q.picked にためる
+      q.picked = []; fitLater(FULL);
     } else {
       pathEl[q.focus].classList.add("sel");
       // 県庁所在地は県庁、歴史の場所はその場所を、ピンクの光で示す
@@ -2763,7 +2844,7 @@ function nextQ() {
     sheet.innerHTML = `${askBlock()}<div class="qslot" id="qslot"><div class="choices">${q.order.map(([n, k], j) =>
       `<button class="choice" type="button" data-j="${j}"><span class="cname${!n.includes("・") && n.replace(/（.*$/, "").length >= 7 ? " long" : ""}">${rb(n, k, true)}</span></button>`).join("")}</div></div>`;
     const owner = quiz;
-    sheet.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { if (quiz === owner && mode === "quiz") answerChoice(+b.dataset.j); });
+    sheet.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { if (quiz === owner && mode === "quiz") (q.seq ? seqTap : answerChoice)(+b.dataset.j); });
   } else {
     sheet.innerHTML = `${askBlock()}<div class="qslot tap" id="qslot"><p class="hint">地図の県をタップしてね。わからない時は目のボタン（押している間だけ県名）。</p></div>`;
   }
@@ -2969,6 +3050,27 @@ function answerChoice(j) {
     {kind: wide ? "wide" : "choice", burst: () => { const el = sheet.querySelector(".choice.right") || sheet.querySelector(".fb .face"); if (!el) return null; const r = el.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; }});
 }
 
+// 年代ならべかえ：古い順にタップする。合っていればボタンに番号を付け、4つそろえば正解。順番がちがったら、そこで不正解
+function seqTap(j) {
+  const q = quiz.q; if (quiz.answered || q.picked.includes(j)) return;
+  const c = q.order[j];
+  if (c[0] !== q.choices[q.picked.length][0]) return seqEnd(false, j);
+  q.picked.push(j);
+  const b = sheet.querySelector(`[data-j="${j}"]`); b.classList.add("picked"); b.insertAdjacentHTML("afterbegin", `<b class="seqno">${q.picked.length}</b>`);
+  if (q.picked.length === q.choices.length) seqEnd(true);
+}
+function seqEnd(ok, wj) {
+  const q = quiz.q; quiz.answered = true; eyeOff();
+  logAnswer(ok); renderProgress();
+  const miss = ok ? null : q.order[wj][0];
+  // 答えのあとは選択肢をしまい、正しい順を年といっしょに出す（まちがえてタップしたできごとは赤い線）
+  const list = `<span class="seqlist">${q.choices.map(([n, , y], i) => `<span class="seqrow${n === miss ? " miss" : ""}"><b class="seqno">${i + 1}</b><span class="yr">${y}</span><span class="ev">${softBreak(n)}</span></span>`).join("")}</span>`;
+  afterAnswer(ok, ok
+    ? `<div class="fb ok">${face("ok")}<div class="txt"><b>せいかい！</b>${q.hint ? "（ヒントを見て正解）" : ""}${list}</div></div>`
+    : `<div class="fb ng">${face("ng")}<div class="txt"><span class="head"><b>ざんねん</b>　<span class="nw">正しい順は、こう。</span></span>${list}</div></div>`,
+    {kind: "wide", burst: () => { const el = sheet.querySelector(".fb .face"); if (!el) return null; const r = el.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; }});
+}
+
 function handleTap(code) {
   tapHandlers.forEach(cb => { try { cb(code); } catch(e){} });
   if (mode === "home") return showInfo(code);
@@ -2996,6 +3098,7 @@ function handleTap(code) {
 // 総合問題のまちがえた一覧：もとのコースの書き方にそろえる
 // 結果の「まちがえた問題」などに出す、問題の短い名前（コースID・問題の key・答えの県から）
 function keyLabel(courseId, key, pref) {
+  if (courseId === "order") return orderLabel(key);
   const course = {id: courseId}, l = {key, pref};
   return course.id === "feature" ? `${(featItems().find(x => x.id === l.key) || {}).name}（${byCode(l.pref).name}）` : course.id === "no1" ? `${(NO1.find(n => n.id === l.key) || {}).name}（${byCode(l.pref).name}）` : course.id === "treasure" ? treasureOf(l.key).name : course.id === "history" ? historyOf(l.key).name : course.id === "general" ? generalLabel(l) : course.id === "climate" ? (String(l.key).startsWith("zone:") ? zoneOf(l.key.slice(5)).name : CLIMATE_CITIES.find(c => "city:" + c.id === l.key).name) : course.id === "terrain" ? (String(l.key).startsWith("inland:") ? byCode(l.pref).name : TERRAIN.find(f => f.id === String(l.key).replace(/:t$/, "")).name) : course.id === "industry" ? (String(l.key).startsWith("kogai") ? KOGAI.find(k => k.id === l.key.split(":")[1]).name : String(l.key).startsWith("city:") ? CITY_IND.find(c => c.id === l.key.slice(5)).name : `${industryName(industryOf(l.key))}（${byCode(l.pref).name}）`) : course.id === "designated" ? CITIES.designated[l.key][0] : course.id === "capital" ? `${byCode(l.pref).name}（${CITIES.capitals[l.pref][0][0]}）` : byCode(l.pref).name;
 }

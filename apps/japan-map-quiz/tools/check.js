@@ -60,7 +60,16 @@ const URL = "file://" + path.resolve(__dirname, "..", "index.html");
         startQuiz(c, st, st.codes, {stage: true});
         for (let i = 0; i < quiz.qs.length; i++) for (const ok of [true, false]) {
           quiz.i = i; nextQ(); const q = quiz.q;
-          if (kindOf(q) === "choice") {
+          if (q.seq) {
+            // 年代ならべかえ：年がかぶらず古い順か。正解は古い順に4つ、不正解は2つ目で順番をまちがえる。答えのあとの一覧が古い順か
+            const ys = q.choices.map(x => parseInt(x[2]));
+            if (q.choices.length !== 4 || ys.some((y, i) => i && y <= ys[i - 1])) bad.push(`年代の順 ${c.id}:${q.key}: ${ys.join("/")}`);
+            const at = n => q.order.findIndex(o => o[0] === n);
+            if (ok) q.choices.forEach(x => seqTap(at(x[0]))); else { seqTap(at(q.choices[0][0])); seqTap(at(q.choices[2][0])); }
+            if (quiz.log[quiz.i].ok !== ok) bad.push(`年代の正誤 ${c.id}:${q.key}`);
+            const rows = [...document.querySelectorAll(".seqrow .yr")].map(e => parseInt(e.textContent));
+            if (rows.join() !== ys.join()) bad.push(`年代の一覧 ${c.id}:${q.key}: ${rows.join("/")}`);
+          } else if (kindOf(q) === "choice") {
             const names = q.choices.map(x => x[0]);
             if (names.length < 2 || new Set(names).size !== names.length || !names.includes(q.correct)) bad.push(`選択肢 ${c.id}:${q.key}: ${names.join("/")}`);
             answerChoice(q.order.findIndex(o => ok ? o[0] === q.correct : o[0] !== q.correct));

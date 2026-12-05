@@ -267,11 +267,13 @@ svg:not(.explore) .region-line{display:none}
 .silo .labels,.silo #regions,.silo #zooms,.silo #insetg,.silo #lakes,.silo .cap-pin,.silo #tag{display:none}
 .silo.show-labels .pref:not(.sel){visibility:visible;fill:var(--paper);stroke:var(--muted)}
 .show-labels .labels{opacity:1}
-.show-nodes .labels{opacity:1}
-.show-nodes:not(.show-labels) .labels text.arr{display:none}
+.labels{opacity:1}   /* 公民の図は、機関・権利・矢印の名前をいつも出す（2026-12-05） */
+.far .labels{opacity:0}   /* 図をぜんぶ見せているとき（ホーム）は字が小さすぎるので出さない */
+.ask-arrow:not(.show-labels) .labels text.arr{display:none}   /* 「光る矢印のはたらきは？」の問題では、答えまで矢印の名前を隠す（目のボタンで見られる） */
 .pref.arrow{stroke-linejoin:miter}
 .labels text{font-family:var(--body);font-weight:700;fill:var(--ink);stroke:var(--cream);stroke-width:3px;paint-order:stroke;vector-effect:non-scaling-stroke;text-anchor:middle;dominant-baseline:central}
 .labels text.off{display:none}
+.labels text.arr{font-size:.85em}   /* 矢印の名前は少し小さく（ならんだ矢印のあいだに収める） */
 .tag{pointer-events:none}
 .tag text{font-family:var(--body);font-weight:700;fill:var(--on-strong);text-anchor:middle;dominant-baseline:central}
 .tag rect{fill:var(--ng)}
@@ -588,7 +590,7 @@ svg:not(.explore) .region-line{display:none}
       <span>かくだい</span>
     </div>
     <div class="dbgdock" id="dbgdock"></div>
-    <button class="eye" id="eye" type="button" aria-label="押している間だけ名前を表示">
+    <button class="eye" id="eye" type="button" aria-label="押している間だけ矢印の名前を表示">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
       <span class="cap">おしてる間だけ</span>
     </button>
@@ -733,10 +735,10 @@ function cqMake(q) {
   if (q.kind === "tap") return { key: q.id, prefs: [CODE[q.ans]], kind: "tap", text: `<em>${q.term}</em><wbr>${q.rest.split("|").map(x => `<span class="nw">${x}</span>`).join("<wbr>")}`, sub: q.kana, answers: [CODE[q.ans]], explain: q.note };
   if (q.kind === "arrow") {
     const me = ITEM[q.id], same = shuffle(PATHS.filter(o => o.kind === "arrow" && o.name && o.id !== q.id && o.tile === t)), other = shuffle(PATHS.filter(o => o.kind === "arrow" && o.name && o.tile !== t));
-    return { key: q.id, prefs: [me.c], kind: "choice", focus: me.c, showNodes: true, box: tileBox(t), sub: "", choices: [[me.name, me.kana], ...[...same, ...other].slice(0, 3).map(o => [o.name, o.kana])], correct: me.name,
+    return { key: q.id, prefs: [me.c], kind: "choice", focus: me.c, arrowQ: true, box: tileBox(t), sub: "", choices: [[me.name, me.kana], ...[...same, ...other].slice(0, 3).map(o => [o.name, o.kana])], correct: me.name,
       text: '光る<em>矢印</em><wbr><span class="nw">のはたらきは？</span>', explain: q.note };
   }
-  return { key: q.id, prefs: q.focus ? [CODE[q.focus]] : [], kind: "choice", focus: q.focus ? CODE[q.focus] : null, showNodes: true, box: tileBox(t), sub: q.kana,
+  return { key: q.id, prefs: q.focus ? [CODE[q.focus]] : [], kind: "choice", focus: q.focus ? CODE[q.focus] : null, box: tileBox(t), sub: q.kana,
     choices: q.choices.map(c => [c, ""]), correct: q.choices[0], text: q.text, explain: q.note };
 }
 
@@ -990,10 +992,12 @@ PATHS.forEach(o => {
   gPrefs.appendChild(p); pathEl[o.c] = p; boxOf[o.c] = o.b;
   const t = document.createElementNS(NS, "text");
   t.setAttribute("x", o.l[0]); t.setAttribute("y", o.l[1]); t.textContent = o.name; t.setAttribute("class", o.kind === "node" ? "node" : "arr");
+  if (o.rot) t.setAttribute("transform", `rotate(${o.rot} ${o.l[0]} ${o.l[1]})`);
   gLabels.appendChild(t); labelEl[o.c] = t;
 });
 const chartEl = document.getElementById("chart");
-const showChart = () => { chartEl.hidden = true; chartEl.innerHTML = ""; eye.hidden = false; };
+// 目のボタンは、矢印の名前を隠している問題（矢印のはたらき）のときだけ出す
+const showChart = () => { chartEl.hidden = true; chartEl.innerHTML = ""; const on = !!(quiz && quiz.q && quiz.q.arrowQ && !quiz.answered); svg.classList.toggle("ask-arrow", on); eye.hidden = !on; };
 const showFeature = () => {};
 let insetShown = false;
 
@@ -1020,11 +1024,12 @@ let view = {x:-20, y:-20, w:2040, h:1340};
 function box() { const r = svg.getBoundingClientRect(); return {w: Math.max(r.width,1), h: Math.max(r.height,1), l:r.left, t:r.top}; }
 function apply() {
   svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
-  const fs = Math.max(8, Math.min(26, view.w / 28));
+  const fs = Math.max(8, Math.min(30, view.w / 24));   // 図1枚を見せたとき、機関の名前がスマホで16pxくらいになる大きさ
   gLabels.setAttribute("font-size", fs.toFixed(1));
   gTag.setAttribute("data-fs", fs);
   const s = view.w / box().w;
   svg.classList.toggle("zooms-off", view.w < 900);
+  svg.classList.toggle("far", view.w > 1100);
   zoomEls.forEach(g => g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${s})`));
   if (typeof pinchGuide === "function") pinchGuide();
 }
@@ -1762,7 +1767,7 @@ function coursePage(c) {
       const fresh = c.stages ? !cr : b < n;
       return `<button class="chip${fresh ? " fresh" : ""}${fresh && b < 0 ? " zero" : ""}" type="button" data-area="${a.id}"><span class="cnm${!chipName(a.name).includes("<wbr>") && a.name.length >= 5 ? " tight" : ""}">${chipName(a.name)}</span><small${b >= n ? ` class="perfect"` : ""}>${cr}${b >= 0 ? `ベスト ${b}/${n}` : `${n}問`}</small></button>`;   // パーフェクト（ベストが全問）は黄色
     }).join("")}</div>
-    <p class="motto">名前なしの図でノーミスクリアをめざそう！</p>`;   // くわしい条件は COURSES[].rules（画面には出さない）
+    <p class="motto">ぜんぶの図でノーミスクリアをめざそう！</p>`;   // くわしい条件は COURSES[].rules（画面には出さない）
   byId("back").onclick = home;
   freshBurst("course:" + c.id);
   if (!c.stages) byId("master").onclick = () => startQuiz(c, zen, zen.codes, {master: true});
@@ -1829,7 +1834,6 @@ function nextQ() {
   const q = quiz.q = quiz.qs[quiz.i]; q.hint = false; quiz.answered = false;
   if (q.box) fitLater(q.box);   // 問題ごとに見せる範囲が決まっているもの（海なし県）
   svg.classList.toggle("silo", !!q.silo);
-  svg.classList.toggle("show-nodes", !!q.showNodes);   // 4択の問題は、機関・権利の名前をいつも出す（矢印の名前は出さない）   // 県のシルエットの問題
   pinchGuide();
   // 出題文はどのコースも下段（シート）に置き、上のバーには進み具合だけを出す。4択は出題文のすぐ下に選択肢
   // 上の帯：左端に✕（やめる）、小さい文字で「関東　3 / 7」、右に DBG とタイトルへ戻る家のボタン
@@ -1876,7 +1880,7 @@ function nextQ() {
     const owner = quiz;
     sheet.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { if (quiz === owner && mode === "quiz") answerChoice(+b.dataset.j); });
   } else {
-    sheet.innerHTML = `${askBlock()}<div class="qslot tap" id="qslot"><p class="hint">図の中をタップしてね。わからない時は目のボタン（押している間だけ名前）。</p></div>`;
+    sheet.innerHTML = `${askBlock()}<div class="qslot tap" id="qslot"><p class="hint">図の中の答えをタップしてね。</p></div>`;
   }
 }
 
@@ -1958,6 +1962,7 @@ function noteHtml(code) {
 //   kind:"tap"    … 左に正誤の文、右に「つぎへ」
 function afterAnswer(ok, html, opt = {}) {
   const q = quiz.q;
+  svg.classList.remove("ask-arrow"); eye.hidden = true;   // 答えたら矢印の名前も出す
   if (q.silo) svg.classList.remove("silo");   // 答えたら、ふつうの地図にもどして場所を見せる
   if (ok) {
     sndOk(q.hint ? 1 : quiz.combo + 1);   // 正解が続くほど高く・長く・華やかに（ヒントを見た正解は1回目の音）

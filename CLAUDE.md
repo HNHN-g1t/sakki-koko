@@ -43,6 +43,7 @@ main に push すると、Vercel（`vercel.json`）と GitHub Actions（`.github
 
 - ビルドした `index.html` も必ずコミットする。忘れると Actions の「ビルド忘れチェック」で公開が止まる
 - 作り方の決まり：画面とプログラムは1つの HTML ファイル。BGM だけ別ファイル（`bgm/` の mp3 2曲）。JavaScript のライブラリは使わない（文字は Google Fonts）。記録は端末の中（localStorage の `jmq-v1`。中学受験編とはドメインがちがうので別の記録になる）。色は `:root` とダークの2か所の変数でだけ決め、文字と背景のくらべやすさは `tools/contrast.py` で確かめる
+- 年代ならべかえ（歴史コース）：できごとと年は template.html の `ORDER_ERAS`。問題は年の順のできごとを4つずつ（2つずらして）区切って作る。同じステージに同じ年のできごとを入れない
 - 確認テスト: `node apps/japan-map-quiz/tools/check.js`（全問題を正解・不正解で答える・4択の選択肢・禁則・やり直し。320/375px）。push すると GitHub Actions（`.github/workflows/check.yml`）でも走る
 - 検証: ビルド → 確認テスト → ブラウザで 375px 幅で開き、はみ出し・コンソールエラーなしを見る
 
@@ -52,7 +53,7 @@ main に push すると、Vercel（`vercel.json`）と GitHub Actions（`.github
 
 - 世界地図の形 `data/paths.json` は `tools/build_world.py` で作る（npm の world-atlas@2 の countries-50m.json と world-countries@5 の countries.json を引数にわたす）。地図は Natural Earth 1:50m（パブリックドメイン）、国の日本語名と州は world-countries（ODbL）。ミラー図法・中心 150°E
 - 世界地図の問題（国・首都・地形・歴史の場所）は template.html の QC_RAW・CONTINENTS・TERRAIN・HISTORY。首都・歴史の印は、その国の形の内側にあるかを確認テストで見る（海に落ちたものは陸へ少し寄せて、理由をコメントに書く）
-- 公民の図 `data/paths.json` は `tools/build_figs.py` で作る（6つの図。機関＝node、矢印＝arrow）。問題は template.html の CQ_RAW と ARROW_NOTES。4択の問題では機関の名前だけいつも出す（`.show-nodes`）
+- 公民の図 `data/paths.json` は `tools/build_figs.py` で作る（6つの図。機関＝node、矢印＝arrow。矢印の名前は矢印の向きにそって置く）。問題は template.html の CQ_RAW と ARROW_NOTES。機関・矢印の名前はいつも出す（ユーザーの希望）。「光る矢印のはたらきは？」の問題だけ、答えるまで矢印の名前を隠す（`.ask-arrow`。目のボタンはこのときだけ出る）
 
 ## タイトル画面（site/index.html）
 

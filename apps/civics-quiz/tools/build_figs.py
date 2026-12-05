@@ -40,7 +40,12 @@ def arrow(tile, aid, name, kana, p0, p1, shaft=7, head=26, hw=15, lab=(0, 0)):
            (hx - px * hw, hy - py * hw), (hx - px * shaft, hy - py * shaft), (x0 - px * shaft, y0 - py * shaft)]
     d = "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + "Z"
     xs = [q[0] for q in pts]; ys = [q[1] for q in pts]
-    items.append({"id": aid, "kind": "arrow", "tile": tile, "name": name, "kana": kana, "d": d,
+    # 名前は矢印の上に、矢印の向きにそって置く（ならんだ矢印の名前が重ならないように）。字は逆さにしない。たての矢印だけは横書きのまま
+    ang = math.degrees(math.atan2(y1 - y0, x1 - x0))
+    if ang > 90: ang -= 180
+    if ang <= -90: ang += 180
+    rot = 0 if abs(abs(ang) - 90) < 5 else round(ang, 1)
+    items.append({"id": aid, "kind": "arrow", "tile": tile, "name": name, "kana": kana, "d": d, "rot": rot,
                   "b": [min(xs), min(ys), max(xs), max(ys)], "l": [(x0 + x1) / 2 + lab[0], (y0 + y1) / 2 + lab[1]]})
 
 # ---- 1 三権分立 ----
@@ -70,7 +75,7 @@ node(T, "ryoin", "両院協議会", "りょういんきょうぎかい", 300, 52
 T = 2
 node(T, "shucho", "首長", "しゅちょう", 110, 80, 190, 76)
 node(T, "gikai", "地方議会", "ちほうぎかい", 490, 80, 190, 76)
-node(T, "senkan", "選挙管理委員会", "せんきょかんりいいんかい", 300, 230, 210, 62)
+node(T, "senkan", "選挙管理委員会", "せんきょかんりいいんかい", 300, 230, 240, 62)
 node(T, "kansa", "監査委員", "かんさいいん", 300, 345, 160, 62)
 node(T, "jumin", "住民", "じゅうみん", 300, 530, 220, 76)
 arrow(T, "a_l_kaisan", "議会の解散", "ぎかいのかいさん", (210, 62), (390, 62))
@@ -95,13 +100,13 @@ arrow(T, "a_daikin", "代金", "だいきん", (184, 568), (416, 568))
 # ---- 5 国際連合 ----
 T = 4
 node(T, "un_sokai", "総会", "そうかい", 300, 70, 180, 70)
-node(T, "un_anpo", "安全保障理事会", "あんぜんほしょうりじかい", 110, 230, 200, 70)
+node(T, "un_anpo", "安全保障理事会", "あんぜんほしょうりじかい", 125, 230, 236, 70)
 node(T, "un_jimu", "事務局", "じむきょく", 300, 340, 150, 64)
-node(T, "un_icj", "国際司法裁判所", "こくさいしほうさいばんしょ", 490, 230, 200, 70)
-node(T, "un_keisha", "経済社会理事会", "けいざいしゃかいりじかい", 110, 450, 200, 70)
+node(T, "un_icj", "国際司法裁判所", "こくさいしほうさいばんしょ", 475, 230, 236, 70)
+node(T, "un_keisha", "経済社会理事会", "けいざいしゃかいりじかい", 125, 450, 236, 70)
 node(T, "un_unesco", "ユネスコ", "", 300, 545, 160, 64)
-node(T, "un_who", "WHO", "", 490, 450, 160, 64)
-node(T, "un_unicef", "ユニセフ", "", 490, 555, 160, 54)
+node(T, "un_who", "WHO", "", 475, 450, 160, 64)
+node(T, "un_unicef", "ユニセフ", "", 475, 555, 160, 54)
 
 # ---- 6 人権 ----
 T = 5
