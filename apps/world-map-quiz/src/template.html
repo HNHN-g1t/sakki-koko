@@ -244,6 +244,7 @@ svg:not(.explore) .region-line{display:none}
 .feat.peak{fill:var(--volcano);stroke:var(--ink);stroke-width:2.5px}   /* 火山（富士山もふくむ）は赤の三角 */
 /* 平野・半島・湾・台地などの「範囲」は、差し色のピンクで、ふちどりの線を付けずに縁をぼかす（SVG のぼかしフィルター #featSoft） */
 .feat.plain{fill:var(--pin);stroke:none;fill-opacity:.9}
+.feat.area{fill:var(--pin);stroke:none;fill-opacity:.8}   /* 世界の山脈・砂漠・草原：ピンクの面。ふちはぼかして薄くする（下の国境が少し見える） */
 /* 海岸線（三陸海岸・九十九里浜など）も、ピンクの太い線で縁をぼかす（ふちどりの線なし） */
 .feat.coastline{fill:none;stroke:var(--pin);stroke-width:16px;stroke-opacity:.9}
 /* 県庁所在地の位置：ピンクの円が光る（画面上で同じ大きさ。apply() で scale をかける） */
@@ -733,6 +734,8 @@ const STATES = [
 const STATE_BOX = {1: [25, 56, 150, -12], 2: [-25, 72, 60, 34], 3: [-20, 38, 55, -36], 4: [-170, 72, -50, 6], 5: [-85, 14, -32, -56], 6: [110, 4, 182, -48]};
 
 /* ---------- 地形（光る印の場所の名前を4択） ---------- */
+// 地形の形（Natural Earth 1:50m。山脈・砂漠・草原＝範囲の面、川＝線。tools/build_terrain.py で作る）
+const TERRAIN_SHAPES = __TERRAIN__;
 const TERRAIN_KINDS = {mount: "山脈", desert: "砂漠", grass: "草原", river: "川"};
 const TERRAIN = [
   ["himalaya","mount","ヒマラヤ山脈","ひまらやさんみゃく",[28.6, 84.0],"世界でいちばん高い山エベレストがある山脈。インドと中国の間に連なる。アルプス・ヒマラヤ造山帯にふくまれる。"],
@@ -752,7 +755,7 @@ const TERRAIN = [
   ["rhine","river","ライン川","らいんがわ",[50.9, 6.95],"アルプス山脈から北海へ流れる国際河川。船の行き来が多く、ルール工業地域の発展を支えた。"],
   ["mekong","river","メコン川","めこんがわ",[11.6, 104.9],"中国から東南アジアの国々を流れる国際河川。下流のデルタ（三角州）で稲作がさかん。"],
   ["ganges","river","ガンジス川","がんじすがわ",[25.3, 83.0],"インドを流れる川。ヒンドゥー教徒にとって聖なる川で、沐浴をおこなう。"],
-].map(([id, cat, name, kana, ll, note]) => ({id, cat, name, kana, ll, note}));
+].map(([id, cat, name, kana, ll, note]) => ({id, cat, name, kana, ll, note, b: TERRAIN_SHAPES[id].b}));
 const TERRAIN_CATS = {mount: "山脈・砂漠・草原", river: "川"};
 const terrainStage = f => f.cat === "river" ? "river" : "mount";
 
@@ -847,7 +850,7 @@ const QUIZ_TYPES = {
     title: "山脈・川", kind: "choice",
     make: (codes, area) => TERRAIN.filter(f => !area || !area.cat || terrainStage(f) === area.cat).map(f => {
       const pool = pickOthers(TERRAIN, f, o => o.cat === f.cat).map(o => [o.name, o.kana]);
-      return { key: f.id, prefs: [], focus: null, pinLL: f.ll, sub: "", choices: [[f.name, f.kana], ...pool], correct: f.name,
+      return { key: f.id, prefs: [], focus: null, feature: f.id, sub: "", choices: [[f.name, f.kana], ...pool], correct: f.name,
         text: `光る場所の<em>${TERRAIN_KINDS[f.cat]}</em>は？`, explain: f.note };
     })
   },
@@ -1160,7 +1163,17 @@ function layoutLabels(fs) {
 // 日本地図ドリルの雨温図・地形の図形はないので、呼ばれても何もしない
 const chartEl = document.getElementById("chart");
 const showChart = () => { chartEl.hidden = true; chartEl.innerHTML = ""; eye.hidden = false; };
-const showFeature = () => {};
+// 地形：山脈・砂漠・草原は、ピンクの面をふちに向かって薄くぼかす（グラデーション）。川は、中学受験編と同じ青い線（地の色のふちどり付き）
+const gTerrain = document.getElementById("terrain"), featEls = {};
+Object.entries(TERRAIN_SHAPES).forEach(([id, f]) => {
+  const mk = cls => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", f.d); p.setAttribute("class", cls); gTerrain.appendChild(p); return p; };
+  if (f.k === "area") {
+    const sd = Math.max(1.5, Math.min(6, Math.min(f.b[2] - f.b[0], f.b[3] - f.b[1]) * 0.08));
+    gTerrain.insertAdjacentHTML("beforeend", `<defs><filter id="fs-${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${sd.toFixed(1)}"/></filter></defs>`);
+    const p = mk("feat area"); p.setAttribute("filter", `url(#fs-${id})`); featEls[id] = [p];
+  } else featEls[id] = [mk("feat river case"), mk("feat river")];
+});
+const showFeature = id => Object.entries(featEls).forEach(([k, els]) => els.forEach(p => p.classList.toggle("show", k === id)));
 let insetShown = false;
 
 const capPin = document.getElementById("capPin");
@@ -2062,7 +2075,7 @@ function nextQ() {
     } else if (q.feature) {
       showFeature(q.feature);
       const tf = TERRAIN.find(f => f.id === q.feature), b = tf.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
-      const h = Math.max(b[2] - b[0], b[3] - b[1], tf.cat === "lake" ? 80 : ["land", "coast", "hanto", "island", "volcano", "basin"].includes(tf.cat) ? 110 : 160) / 2;   // 地形の用語・海岸は小さい形が多いので少し寄せる
+      const h = Math.max(b[2] - b[0], b[3] - b[1], 90) / 2 * 1.2 + 8;   // 範囲・川の全体が入る大きさ（小さいものは寄りすぎない）
       fitLater([cx - h, cy - h, cx + h, cy + h]);
     } else {
       if (q.focus) pathEl[q.focus].classList.add("sel");
