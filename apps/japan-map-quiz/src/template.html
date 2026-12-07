@@ -17,6 +17,7 @@
    色はこの3か所（:root／ダーク2か所）の変数でだけ定義する。ほかの場所に色コードを書かない。
    --brand と --on-brand はダークでも変えない（黄色の上の文字は常に墨。白やクリームの上に黄色の文字は置かない） */
 :root{
+  --battle-core:#FF5500; --battle-mid:#FF8C1A; --katana:#A9AEB3; --katana-dark:#55514E; --spark:#FFE24A;   /* 合戦ドリル：合戦エリアのオレンジ・日本刀のグレー・火花 */
   --brand:#FED003; --on-brand:#282727; --pin:#FF4FA3; --mount:#2FA35A; --volcano:#E53935;   /* 山地・山脈の線の緑 */
   --tri-edge:#4A4745; --tri-shine:#FFF47E; --zero-shine:#FFF47E;   /* つぎへの三角：グレーのふちと文字（地は --brand。ダークでも同じ） */
   --ink:#282727; --paper:#EEEDEA; --cream:#F4EBDF; --sea:#D3DDE2; --bg:#E2E1DD;   /* ライトは真っ白をやめ、目にやさしいライトグレー */
@@ -247,6 +248,28 @@ svg:not(.explore) .region-line{display:none}
 /* 海岸線（三陸海岸・九十九里浜など）も、ピンクの太い線で縁をぼかす（ふちどりの線なし） */
 .feat.coastline{fill:none;stroke:var(--pin);stroke-width:16px;stroke-opacity:.9}
 /* 県庁所在地の位置：ピンクの円が光る（画面上で同じ大きさ。apply() で scale をかける） */
+/* 合戦ドリル：答えたあと、合戦のあった場所にオレンジのぼかした不定形のエリアと、日本刀が交差するアイコンを出す（画面の上で同じ大きさ） */
+.battle{pointer-events:none}
+.battle .area{transform-box:fill-box;transform-origin:center;animation:battlePulse 1.6s ease-in-out infinite alternate}
+@keyframes battlePulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+.bs0{stop-color:var(--battle-core);stop-opacity:.95}.bs1{stop-color:var(--battle-mid);stop-opacity:.7}.bs2{stop-color:var(--battle-mid);stop-opacity:0}
+.ktn .blade{fill:var(--katana);stroke:var(--katana-dark);stroke-width:1.2;stroke-linejoin:round}
+.ktn .tsuka,.ktn .tsuba{fill:var(--katana-dark)}
+.battle .halo .ktn *{fill:#fff;stroke:#fff;stroke-width:5}
+/* 問題の前の演出：2本の日本刀が左下・右下から来て交差し、火花が散る。そのあと問題を出す（clashIntro） */
+.clash{position:absolute;left:50%;top:42%;width:190px;height:190px;margin:-95px 0 0 -95px;pointer-events:none;z-index:4;animation:clashOut .25s ease-in .95s both}
+.clash[hidden]{display:none}
+.clash svg{width:100%;height:100%;overflow:visible}
+.clash .kL{animation:clashL .38s cubic-bezier(.55,0,.9,.45) both}
+.clash .kR{animation:clashR .38s cubic-bezier(.55,0,.9,.45) both}
+@keyframes clashL{from{transform:translate(-46px,46px);opacity:0}to{transform:none;opacity:1}}
+@keyframes clashR{from{transform:translate(46px,46px);opacity:0}to{transform:none;opacity:1}}
+.clash .sparks{transform-box:fill-box;transform-origin:center;animation:sparkOut .5s ease-out .36s both}
+.clash .sparks path{stroke:var(--spark);stroke-width:3;stroke-linecap:round}
+.clash .sparks circle{fill:#fff}
+@keyframes sparkOut{0%{transform:scale(.2);opacity:0}15%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes clashOut{to{opacity:0;transform:scale(1.08)}}
+.sheet.clashwait > *{visibility:hidden}
 .cap-pin{pointer-events:none}
 .cap-pin .dot{fill:var(--pin);stroke:#fff;stroke-width:2}
 .cap-pin .glow,.cap-pin .glow2{fill:var(--pin);transform-box:fill-box;transform-origin:center}
@@ -565,6 +588,9 @@ svg:not(.explore) .region-line{display:none}
       <g id="insetg"><polyline class="inset" points="-100000,712 -11,712 -11,800 52,884 52,100000"></polyline></g>
       <g class="labels" id="labels"></g>
       <g id="zooms"></g>
+      <defs><radialGradient id="battleGrad"><stop offset="0" class="bs0"/><stop offset=".5" class="bs1"/><stop offset="1" class="bs2"/></radialGradient>
+        <filter id="battleBlur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+      <g id="battle" class="battle" style="display:none"><g class="area"><path fill="url(#battleGrad)" filter="url(#battleBlur)"/></g><g class="icon"></g></g>
       <g id="capPin" class="cap-pin" style="display:none"><circle class="glow2" r="22"/><circle class="glow" r="15"/><circle class="dot" r="5.5"/></g>
       <g class="tag" id="tag"></g>
     </svg>
@@ -577,6 +603,7 @@ svg:not(.explore) .region-line{display:none}
       <div class="smeter" id="smeter" aria-hidden="true" hidden></div>
       <div class="sseg" id="sseg" role="img" hidden></div>
     </div>
+    <div class="clash" id="clash" aria-hidden="true" hidden></div>
     <div class="pinchg" id="pinchg" aria-hidden="true" hidden>
       <svg viewBox="0 0 100 96" aria-hidden="true">
         <defs>
@@ -771,6 +798,11 @@ const QUIZ_TYPES = {
       return { key: h.id, prefs: [h.pref], focus: h.pref, pinLL: h.ll, sub: "", choices: [[h.name, h.kana], ...pool.map(o => [o.name, o.kana])], correct: h.name,
         text: HISTORY_KINDS[h.kind], explain: h.note };
     })
+  },
+  battle: {
+    title: "合戦ドリル", kind: "tap",
+    // 合戦の舞台の都道府県をタップ。q.battle（緯度・経度）があると、問題の前に刀がぶつかる演出、答えたあとに合戦の印を出す
+    make: (codes, area) => BATTLES.filter(b => !area || !area.cat || b.stage === area.cat).map(b => ({ key: "bt:" + b.id, prefs: [b.pref], text: phraseBreak(b.text), sub: b.kana, answers: [b.pref], explain: b.note, battle: b.ll }))
   },
   treasure: {
     title: "国宝・世界遺産", kind: "choice",
@@ -1183,6 +1215,23 @@ const HIST_TAP = [
   ["sekigahara", "1600年、徳川家康と石田三成が天下分け目の戦いをくり広げた<em>関ヶ原</em>がある都道府県は？", "せきがはら", 21, "岐阜県。この戦いに勝った徳川家康が、1603年に江戸幕府を開いた。今の県名で聞かれる超定番！"],
   ["dannoura", "1185年、源義経の活躍で平氏がほろびた<em>壇ノ浦の戦い</em>の舞台となった都道府県は？", "だんのうらのたたかい", 35, "山口県。ひっかけ注意！九州のすぐ向かい、関門海峡の本州側（下関市）にある。"],
 ].map(([id, text, kana, pref, note]) => ({id, text, kana, pref, note}));
+// 合戦ドリル（古代〜西南戦争の合戦。その合戦の舞台の都道府県を地図でタップ。答えたあと、合戦のあった場所にオレンジの印）
+// [id, ステージ, 問題文, よみ, 都道府県コード, [緯度, 経度]（印を置く場所）, 解説]
+const BATTLE_STAGES = {b1: "古代〜戦国", b2: "安土桃山〜明治"};
+const BATTLES = [
+  ["jinshin", "b1", "672年、大海人皇子と大友皇子が皇位を争った<em>壬申の乱</em>。大友皇子の都・大津宮があった都道府県は？", "じんしんのらん", 25, [35.03, 135.86], "滋賀県（大津）。勝った大海人皇子は天武天皇となり、律令国家づくりを進めた。"],
+  ["dannoura", "b1", "1185年、源義経の活躍で平氏がほろびた<em>壇ノ浦の戦い</em>の舞台になった都道府県は？", "だんのうらのたたかい", 35, [33.96, 130.96], "山口県（下関）。ひっかけ注意！九州のすぐ向かい、関門海峡の本州側。このあと源頼朝が鎌倉幕府を開く流れへ！"],
+  ["jokyu", "b1", "1221年、後鳥羽上皇が鎌倉幕府をたおそうとして敗れた<em>承久の乱</em>の舞台になった都道府県は？", "じょうきゅうのらん", 26, [35.0, 135.77], "京都府。乱のあと、幕府は朝廷を見張るために京都に六波羅探題を置いた。入試の超定番セット！"],
+  ["genko", "b1", "1274年（文永の役）と1281年（弘安の役）に元軍がせめてきた<em>元寇</em>の主な舞台になった都道府県は？", "げんこう", 40, [33.63, 130.38], "福岡県（博多湾）。御家人たちは恩賞をもらえず生活が苦しくなり、幕府への不満が高まって鎌倉幕府がほろびることにつながった。"],
+  ["onin", "b1", "1467年、将軍のあとつぎ争いなどから<wbr>11年も<wbr>続き、都が焼け野原になった<em>応仁の乱</em>の舞台になった都道府県は？", "おうにんのらん", 26, [35.03, 135.76], "京都府。応仁の乱をきっかけに戦国時代になり、下剋上の風潮が全国に広がった。"],
+  ["okehazama", "b1", "1560年、織田信長が少ない兵で今川義元の大軍を破った<em>桶狭間の戦い</em>の舞台になった都道府県は？", "おけはざまのたたかい", 23, [35.06, 136.99], "愛知県。この勝利で勢いに乗った信長は、のちに室町幕府をほろぼし、安土城を築いた。"],
+  ["nagashino", "b2", "1575年、織田・徳川の連合軍が鉄砲を大量に使って武田勝頼の騎馬隊を破った<em>長篠の戦い</em>の舞台になった都道府県は？", "ながしののたたかい", 23, [34.92, 137.56], "愛知県（新城市）。1543年に種子島に鉄砲が伝わってから約30年。戦い方が大きく変わった転換点。"],
+  ["sekigahara", "b2", "1600年、徳川家康（東軍）と石田三成（西軍）が天下分け目の戦いをした<em>関ヶ原の戦い</em>の舞台になった都道府県は？", "せきがはらのたたかい", 21, [35.37, 136.46], "岐阜県。勝った家康は、3年後の1603年に江戸幕府を開いた。今の県名で聞かれる超頻出スポット！"],
+  ["osaka", "b2", "1614〜1615年、徳川家康が豊臣氏をほろぼした<em>大坂の陣</em>（冬の陣・夏の陣）の舞台になった都道府県は？", "おおさかのじん", 27, [34.69, 135.53], "大阪府。ひっかけ注意！江戸時代は「大阪」ではなく「大坂」と書いた。このあと武家諸法度で全国の大名を取りしまった。"],
+  ["toba", "b2", "1868年、新政府軍と旧幕府軍がぶつかり、戊辰戦争の始まりとなった<em>鳥羽・伏見の戦い</em>の舞台になった都道府県は？", "とば・ふしみのたたかい", 26, [34.94, 135.75], "京都府。大政奉還・王政復古の大号令のすぐあとに起きた戦い。ここから戦いの場は東北・北海道へと北上していった。"],
+  ["hakodate", "b2", "1868〜1869年、榎本武揚らの旧幕府軍が五稜郭に立てこもった、戊辰戦争の最後の戦い<em>箱館戦争</em>の舞台になった都道府県は？", "はこだてせんそう", 1, [41.8, 140.76], "北海道（函館）。五稜郭は星形の西洋式の城。この戦いが終わり、明治新政府による全国統一が完了した。"],
+  ["seinan", "b2", "1877年、西郷隆盛が不平士族におされて兵をあげた<em>西南戦争</em>。兵をあげた都道府県は？", "せいなんせんそう", 46, [31.6, 130.55], "鹿児島県。ひっかけ注意！兵をあげたのは鹿児島県、いちばんの激戦地（熊本城・田原坂）は熊本県。この敗北のあと、政府への反対は武力から言論（自由民権運動）へ移った。"],
+].map(([id, stage, text, kana, pref, ll, note]) => ({id, stage, text, kana, pref, ll, note}));
 const HISTORY_KINDS = {
   // 問い方は短く（1行に入るように）
   battle: "光る場所で起きた<em>戦い</em>は？", capital: "光る場所の<em>政治の中心</em>は？", site: "光る場所の<em>遺跡・古墳</em>は？",
@@ -1646,6 +1695,10 @@ const COURSES = [
    stageList:[...Object.entries(HISTORY_ERAS).map(([id, name]) => ({id, cat:id, name, codes:range(1,47)})), {id:"tap", cat:"tap", name:"開港地・戦場", codes:range(1,47)}],
    rules:[`時代ごとの${Object.keys(HISTORY_ERAS).length}ステージ（全${HISTORY.length}か所）。地図の光る場所が何かを4択で答える`, `開港地・戦場（幕末の開港地と歴史の戦場、${HIST_TAP.length}問）は、その場所がある都道府県を地図でタップ`, "ステージ👑：そのステージをヒントなしで全問正解",
           "👑マスター：すべてのステージ👑", "完了：すべてのステージを最後まで解く"]},
+  {id:"battle", track:"history", name:"合戦ドリル", master:"合戦マスター", from:"g5", ready:true, stages:true,
+   stageList:Object.entries(BATTLE_STAGES).map(([id, name]) => ({id, cat:id, name, codes:range(1,47)})),
+   rules:[`${Object.keys(BATTLE_STAGES).length}ステージ（全${BATTLES.length}問）。古代〜西南戦争の合戦の舞台を地図でタップ。答えると、合戦のあった場所をオレンジで示す`, "ステージ👑：そのステージをヒントなしで全問正解",
+          "👑マスター：すべてのステージ👑", "完了：すべてのステージを最後まで解く"]},
   {id:"order", track:"history", name:"年代ならべかえ", master:"年代ならべかえマスター", from:"g5", ready:true, stages:true,
    stageList:ORDER_STAGES.map(st => ({id:st.id, cat:st.id, name:st.name, codes:range(1,47)})),
    rules:[`${ORDER_STAGES.length}ステージ（全${ORDER_SETS.length}問）。4つのできごとを古い順にタップする。1つでもまちがえたら、そこで不正解`, "古代は平安時代まで、中世は鎌倉〜安土桃山時代。総まとめは4つの時代から1つずつ", "ステージ👑：そのステージをヒントなしで全問正解",
@@ -1983,6 +2036,7 @@ const CAPITAL_LL = {1:[43.0642,141.3469],2:[40.8244,140.7400],3:[39.7036,141.152
 const capPin = document.getElementById("capPin");
 let pinCode = null, pinLL = null;
 function placePin() {
+  if (typeof placeBattle === "function") placeBattle();
   if (!pinLL) { capPin.style.display = "none"; return; }
   let [x, y] = toXY(...pinLL);
   if (pinCode === 47 && insetShown) { x += OKI.li[0] - OKI.l[0]; y += OKI.li[1] - OKI.l[1]; }   // 枠内の沖縄に合わせる
@@ -1990,6 +2044,41 @@ function placePin() {
   capPin.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(view.w / box().w).toFixed(4)})`);
 }
 const showPin = code => { pinCode = code || null; pinLL = code ? CAPITAL_LL[code] : null; placePin(); };
+/* 合戦ドリルの印。日本刀は反りのある刀身（ベジェ曲線）を、棟と刃が切っ先でとがるように描く。つかとつばは濃いグレー */
+const KATANA = `<g class="ktn"><path class="tsuka" d="M0,-3.1 Q12,-3.7 24.5,-4 L24.5,4 Q12,3.6 0,3.1 Z"/><ellipse class="tsuba" cx="26.3" cy="0" rx="2.3" ry="7"/><path class="blade" d="M28.6,-3.6 Q70,-4.6 100,-13 Q70,1.5 28.6,3.4 Z"/></g>`;
+// 2本を左下→右上・右下→左上に左右対称のX字で交差させる（中心 0,0。刀身どうしは中心の少し上でぶつかる）
+const katanaPair = (wrapL = "", wrapR = "") => `<g class="kL"${wrapL}><g transform="rotate(-40) translate(-58 0)">${KATANA}</g></g><g class="kR"${wrapR}><g transform="scale(-1 1) rotate(-40) translate(-58 0)">${KATANA}</g></g>`;
+var battleEl = document.getElementById("battle"), battleLL = null;   // var：placePin から先に呼ばれても大丈夫なように
+battleEl.querySelector(".icon").innerHTML = `<g class="halo">${katanaPair()}</g>${katanaPair()}`;   // 地図の上では白いふちどりを下に重ねて、オレンジの上でも見えるように
+// 合戦エリアの形：雲や炎のような不定形。合戦ごとに形を変える（id から決まった乱数）。点をなめらかにつないだ閉じた曲線
+function blobPath(seed, r) {
+  let h = 0; for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296, n = 9;
+  const pts = Array.from({length: n}, (_, i) => { const a = (i + rnd() * 0.5) / n * Math.PI * 2, rr = r * (0.7 + rnd() * 0.5); return [Math.cos(a) * rr, Math.sin(a) * rr * 0.85]; });
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d + "Z";
+}
+function placeBattle() {
+  if (!battleEl) return;
+  if (!battleLL) { battleEl.style.display = "none"; return; }
+  const [x, y] = toXY(...battleLL), k = view.w / box().w;
+  battleEl.style.display = "";
+  battleEl.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(4)})`);
+}
+const showBattle = (ll, id) => { battleLL = ll || null; if (ll) { battleEl.querySelector(".area path").setAttribute("d", blobPath(id || "x", 46)); battleEl.querySelector(".icon").setAttribute("transform", "translate(0 3) scale(.62)"); } placeBattle(); };
+// 問題の前の演出（約1.2秒）。そのあいだ問題文は隠し、地図のタップも受けつけない。動きを減らす設定のときはしない
+const clashEl = document.getElementById("clash");
+function clashIntro(done) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  const sparks = Array.from({length: 10}, (_, i) => { const a = i / 10 * Math.PI * 2 + 0.2, r0 = 7, r1 = 16 + (i % 3) * 7; return `<path d="M${(Math.cos(a) * r0).toFixed(1)},${(Math.sin(a) * r0).toFixed(1)}L${(Math.cos(a) * r1).toFixed(1)},${(Math.sin(a) * r1).toFixed(1)}"/>`; }).join("");
+  clashEl.innerHTML = `<svg viewBox="-60 -60 120 120">${katanaPair()}<g class="sparks" transform="translate(0 -6)"><circle r="5"/>${sparks}</g></svg>`;
+  clashEl.hidden = false; void clashEl.offsetWidth;
+  setTimeout(() => { clashEl.hidden = true; clashEl.innerHTML = ""; done(); }, 1200);
+}
 // 緯度経度で直接置く（政令指定都市の市役所など）。pref は沖縄の枠に合わせるため
 const showPinAt = (ll, pref) => { pinCode = pref || null; pinLL = ll || null; placePin(); };
 /* 政令指定都市の位置（市役所の緯度・経度）。相模原市だけは、簡略化した地図で東京都側に出てしまうため約1.8km南に寄せている */
@@ -2584,7 +2673,7 @@ function placeDbg() {
 // ホーム系の画面（モード選択・コース一覧・コース）に共通：地図をコレクションの色で見せ、県をさわると名前を出す
 function toHomeScreen(box = FULL) {
   cancelQuizTimers(); eyeOff(); clearNextTri();
-  mode = "home"; svg.classList.remove("silo"); pinchGuide(); bgmStop(); quiz = null; selected = null; clearTag(); combo.hidden = true; clearmsg.hidden = true; pbar.innerHTML = ""; showFeature(null); showChart(null); showPin(null);
+  mode = "home"; svg.classList.remove("silo"); pinchGuide(); bgmStop(); quiz = null; selected = null; clearTag(); combo.hidden = true; clearmsg.hidden = true; pbar.innerHTML = ""; showFeature(null); showChart(null); showPin(null); showBattle(null);
   JapanMap.resetColors(); svg.classList.add("explore"); svg.classList.remove("region-quiz");
   Object.values(labelEl).forEach(t => t.classList.remove("off"));
   const lv = prefLevels();
@@ -2845,6 +2934,11 @@ function nextQ() {
   eyeOff(); clearTag(); clearNextTri(); rotFace(false); meterShow(false);
   if (quiz.i >= quiz.qs.length) return result();
   const q = quiz.q = quiz.qs[quiz.i]; q.hint = false; quiz.answered = false;
+  showBattle(null);
+  if (q.battle) {   // 合戦ドリル：刀がぶつかる演出のあとで問題を見せる
+    const owner = quiz; quiz.clashing = true; sheet.classList.add("clashwait");
+    clashIntro(() => { if (quiz !== owner) return; owner.clashing = false; sheet.classList.remove("clashwait"); });
+  } else { quiz.clashing = false; sheet.classList.remove("clashwait"); }
   if (q.box) fitLater(q.box);   // 問題ごとに見せる範囲が決まっているもの（海なし県）
   svg.classList.toggle("silo", !!q.silo);   // 県のシルエットの問題
   pinchGuide();
@@ -2978,6 +3072,7 @@ function noteHtml(code) {
 //   kind:"tap"    … 左に正誤の文、右に「つぎへ」
 function afterAnswer(ok, html, opt = {}) {
   const q = quiz.q;
+  if (q.battle) showBattle(q.battle, q.key);   // 合戦ドリル：答えたら、合戦のあった場所に印を出す
   if (q.silo) { svg.classList.remove("silo"); fitLater(pinBox(CAPITAL_LL[q.focus], q.focus)); }   // 答えたら、ふつうの地図にもどして場所を見せる
   if (ok) {
     sndOk(q.hint ? 1 : quiz.combo + 1);   // 正解が続くほど高く・長く・華やかに（ヒントを見た正解は1回目の音）
@@ -3124,7 +3219,7 @@ function seqEnd(ok, wj) {
 function handleTap(code) {
   tapHandlers.forEach(cb => { try { cb(code); } catch(e){} });
   if (mode === "home") return showInfo(code);
-  if (mode !== "quiz" || kindOf(quiz.q) !== "tap" || quiz.answered || !quiz.inArea.has(code)) return;
+  if (mode !== "quiz" || kindOf(quiz.q) !== "tap" || quiz.answered || quiz.clashing || !quiz.inArea.has(code)) return;
   const q = quiz.q, ok = q.answers.includes(code);
   quiz.answered = true; eyeOff();
   const p = byCode(code), ans = byCode(q.answers[0]);
@@ -3171,7 +3266,7 @@ function result() {
   sheet.classList.remove("inquiz");
   cancelQuizTimers(); eyeOff(); clearNextTri();
   Object.values(pathEl).forEach(p => p.classList.remove("flash-ok", "flash-ng", "reveal"));
-  pbar.innerHTML = ""; showFeature(null); showChart(null); showPin(null);
+  pbar.innerHTML = ""; showFeature(null); showChart(null); showPin(null); showBattle(null);
   // 正解した県の色は、途中の遅延処理が取り消されても結果画面で付けそろえる
   quiz.log.forEach(l => l.ok && l.tap && pathEl[l.pref].classList.add("ok"));
   mode = "result"; svg.classList.remove("silo"); pinchGuide(); bgmStop(); combo.hidden = true; clearTag();

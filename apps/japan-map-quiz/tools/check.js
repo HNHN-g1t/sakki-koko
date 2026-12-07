@@ -79,6 +79,7 @@ const URL = "file://" + path.resolve(__dirname, "..", "index.html");
             if (shownName !== q.correct.replace(/\s/g, "")) bad.push(`正解の表示ちがい ${c.id}:${q.key}: 正解=${q.correct} 表示=${shownName}`);
           } else {
             const wrong = PREFS.find(x => !q.answers.includes(x.code) && quiz.inArea.has(x.code));
+            quiz.clashing = false;   // 合戦ドリルの刀の演出を待たずに答える
             handleTap(ok || !wrong ? q.answers[0] : wrong.code);
           }
           scan(`${c.id}:${q.key}:${ok ? "正解" : "不正解"}`); mid(`${c.id}:${q.key}:${ok ? "正解" : "不正解"}`); answered++;
