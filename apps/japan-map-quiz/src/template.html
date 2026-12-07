@@ -747,7 +747,7 @@ const QUIZ_TYPES = {
       const ter = [...pick(ters.filter(q => TERRAIN.find(f => f.id === q.key).cat === "river"), 2), ...pick(ters.filter(q => TERRAIN.find(f => f.id === q.key).cat !== "river"), 2)].slice(0, 2)
         .map(q => Object.assign(q, {key: "ter:" + q.key, kind: "choice"}));
       const inds = QUIZ_TYPES.industry.make(codes, null).map(q => Object.assign(q, {cat: industryOf(q.key).cat, key: "ind:" + q.key, kind: "tap"}));
-      const agri = pick(inds.filter(q => ["yasai", "farm", "fruit", "veg", "chiku", "sea", "toku"].includes(q.cat)), 2), make = pick(inds.filter(q => ["maker", "semi", "craft"].includes(q.cat)), 2);
+      const agri = pick(inds.filter(q => ["yasai", "farm", "fruit", "veg", "chiku", "sea", "toku"].includes(q.cat)), 2), make = pick(inds.filter(q => ["kogyo", "maker", "semi", "craft"].includes(q.cat)), 2);
       return [...cap, ...ter, ...agri, ...make];
     }
   },
@@ -823,8 +823,9 @@ const INDUSTRY_CATS = {
   veg:   {name:"ふえた野菜", ask: w => w},
   chiku: {name:"畜産", ask: w => w},
   sea:   {name:"林業・水産業", ask: w => w},
-  toku:  {name:"気候・地形と農業", ask: w => w},
-  maker: {name:"工業地帯・地場産業", ask: w => w},
+  toku:  {name:"農業・地形スポット", ask: w => w},
+  kogyo: {name:"工業地帯・工業地域", ask: w => w},
+  maker: {name:"工業・地場産業", ask: w => w},
   city:  {name:"工業都市", ask: w => w},
   semi:  {name:"半導体", ask: w => w},
   kogai: {name:"公害", ask: w => w},
@@ -977,7 +978,7 @@ const INDUSTRY = [
   {id:"nori", cat:"sea", word:"<em>のり</em>の養殖が全国一の都道府県は？", kana:"", pref:41,
    note:"（出題停止中）佐賀県・兵庫県などが上位で、年や指標（収獲量・共販枚数）によって1位が入れかわる可能性がある。最新の都道府県別統計を確認できなかった。",
    basis:"のり類の養殖収獲量", year:"未確認", source:"水産庁「ノリ養殖をめぐる情勢について」（令和7年6月）", url:"https://www.jfa.maff.go.jp/j/saibai/attach/pdf/norimeguji-6.pdf", status:"stop"},
-  // ---- 気候・地形と農業（促成栽培・抑制栽培・扇状地など。入試の定番） ----
+  // ---- 農業・地形スポット（促成栽培・抑制栽培・扇状地など。入試の定番） ----
   {id:"sokusei_miyazaki", cat:"toku", word:"冬でも温暖な気候を生かし、ピーマンやきゅうりの<em>促成栽培</em>がさかんな九州地方の都道府県は？", kana:"そくせいさいばい", pref:45,
    note:"宮崎県。ビニールハウスを使って出荷の時期を早めるのが促成栽培。ひっかけ注意：宮崎平野は九州、高知平野は四国！",
    basis:"気候・地形を生かした農業・水産業", year:"―", source:"中学校社会（地理）の教科書・入試問題でよく出る日本の農業・水産業の特色", url:"", status:"ok"},
@@ -1000,28 +1001,28 @@ const INDUSTRY = [
   {id:"output", cat:"maker", word:"<em>製造品出荷額</em>が全国一の都道府県は？", kana:"せいぞうひんしゅっかがく", pref:23,
    note:"愛知県（全国の約14.5％で46年連続の全国一）。2位は大阪府、3位は静岡県。",
    basis:"製造品出荷額等", year:"2022年（2023年経済構造実態調査）", source:"愛知県「あいちの産業」（経済構造実態調査 製造業事業所調査より）", url:"https://www.pref.aichi.jp/soshiki/ricchitsusho/miryoku-kouzou.html", status:"ok"},
-  {id:"chukyo", cat:"maker", word:"<em>中京工業地帯</em>の中心の都道府県は？", kana:"ちゅうきょうこうぎょうちたい", pref:23,
+  {id:"chukyo", cat:"kogyo", word:"<em>中京工業地帯</em>の中心の都道府県は？", kana:"ちゅうきょうこうぎょうちたい", pref:23,
    note:"愛知県。自動車などの機械工業がさかんで、製造品出荷額は工業地帯で全国一。豊田市などが中心。入試のグラフでは「機械の割合が圧倒的に高い」のが中京の目印！",
    basis:"工業地帯の位置と特色", year:"―", source:"中学校社会（地理）の教科書・入試問題でよく出る工業地帯の特色", url:"", status:"ok"},
-  {id:"keihin", cat:"maker", word:"横浜市や川崎市を中心に<em>京浜工業地帯</em>が広がる都道府県は？", kana:"けいひんこうぎょうちたい", pref:14,
+  {id:"keihin", cat:"kogyo", word:"横浜市や川崎市を中心に<em>京浜工業地帯</em>が広がる都道府県は？", kana:"けいひんこうぎょうちたい", pref:14,
    note:"神奈川県。東京湾ぞいに広がる工業地帯。機械の割合が高く、ほかの工業地帯とくらべて「印刷業」の割合が高いのが特色（東京に情報が集まるため）。",
    basis:"工業地帯の位置と特色", year:"―", source:"中学校社会（地理）の教科書・入試問題でよく出る工業地帯の特色", url:"", status:"ok"},
-  {id:"hanshin", cat:"maker", word:"中小工場が多く集まる<em>阪神工業地帯</em>の中心の都道府県は？", kana:"はんしんこうぎょうちたい", pref:27,
+  {id:"hanshin", cat:"kogyo", word:"中小工場が多く集まる<em>阪神工業地帯</em>の中心の都道府県は？", kana:"はんしんこうぎょうちたい", pref:27,
    note:"大阪府。大阪・神戸を中心に広がり、ほかの工業地帯とくらべて金属工業の割合が高い。東大阪市には、技術力の高い町工場が多く集まる。",
    basis:"工業地帯の位置と特色", year:"―", source:"中学校社会（地理）の教科書・入試問題でよく出る工業地帯の特色", url:"", status:"ok"},
   {id:"keiyo", cat:"maker", word:"<em>京葉工業地域</em>の中心の都道府県は？", kana:"けいようこうぎょうちいき", pref:12,
    note:"千葉県。東京湾ぞいの千葉市から富津市にかけて、石油・化学・鉄鋼などの工場が集まる（京葉臨海コンビナート）。",
    basis:"工業地域の位置", year:"―", source:"千葉県「京葉臨海コンビナート カーボンニュートラル推進協議会」資料", url:"https://www.pref.chiba.lg.jp/sanshin/keiyo-rinkai/kyogikai/documents/04jimukyokusetumei.pdf", status:"ok"},
-  {id:"tokai", cat:"maker", word:"<em>東海工業地域</em>の中心の都道府県は？", kana:"とうかいこうぎょうちいき", pref:22,
+  {id:"tokai", cat:"kogyo", word:"<em>東海工業地域</em>の中心の都道府県は？", kana:"とうかいこうぎょうちいき", pref:22,
    note:"静岡県。浜松市の楽器・オートバイ、富士市の製紙（パルプ・紙）が有名。東京と名古屋の間にあり、交通の便を生かして輸送用機械などの工業が発達した。",
    basis:"工業地域の位置", year:"―", source:"静岡県「西部地域の産業」・富士市「産業史」", url:"https://www.pref.shizuoka.jp/kensei/chiikikyoku/seibuchiiki/1058188/1035261.html", status:"ok"},
-  {id:"kitakyu", cat:"maker", word:"<em>北九州工業地帯（地域）</em>の中心の都道府県は？", kana:"きたきゅうしゅうこうぎょうちたい（ちいき）", pref:40,
+  {id:"kitakyu", cat:"kogyo", word:"<em>北九州工業地帯（地域）</em>の中心の都道府県は？", kana:"きたきゅうしゅうこうぎょうちたい（ちいき）", pref:40,
    note:"福岡県。1901年に操業を始めた官営八幡製鉄所から発展した。今は自動車工場やエコタウン事業がさかん。生産額が下がったため、「北九州工業地域」と呼ぶ教科書が多い。",
    basis:"工業地帯の位置", year:"―", source:"北九州市「八幡のあゆみ」", url:"https://www.city.kitakyushu.lg.jp/yahatahigashi/file_0008.html", status:"ok"},
   {id:"kashima", cat:"maker", word:"<em>鹿島臨海工業地域</em>がある都道府県は？", kana:"かしまりんかいこうぎょうちいき", pref:8,
    note:"茨城県。陸地をほりこんでつくった鹿島港のまわりに、鉄鋼・石油化学の工場が集まる。",
    basis:"工業地域の位置", year:"―", source:"茨城県「鹿島港の概要」", url:"https://www.pref.ibaraki.jp/doboku/kako/gaiyo.html", status:"ok"},
-  {id:"mizushima", cat:"maker", word:"<em>水島</em>（倉敷市）の石油化学コンビナートがある、瀬戸内工業地域の都道府県は？", kana:"みずしま", pref:33,
+  {id:"mizushima", cat:"kogyo", word:"<em>水島</em>（倉敷市）の石油化学コンビナートがある、瀬戸内工業地域の都道府県は？", kana:"みずしま", pref:33,
    note:"岡山県。倉敷市の水島地区に、石油化学コンビナートや鉄鋼・自動車の工場が集まる。瀬戸内工業地域は「化学工業（石油化学）」の割合が高いのが入試の超定番ポイント！",
    basis:"工業地帯の位置", year:"―", source:"岡山県「水島臨海工業地帯の現状」（令和7年3月）", url:"https://www.pref.okayama.jp/uploaded/life/906116_9310850_misc.pdf", status:"ok"},
   {id:"sabae", cat:"maker", word:"めがねフレームの産地、<em>鯖江市</em>がある都道府県は？", kana:"さばえし", pref:18,
