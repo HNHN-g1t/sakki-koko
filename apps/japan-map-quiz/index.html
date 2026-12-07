@@ -747,7 +747,7 @@ const QUIZ_TYPES = {
       const ter = [...pick(ters.filter(q => TERRAIN.find(f => f.id === q.key).cat === "river"), 2), ...pick(ters.filter(q => TERRAIN.find(f => f.id === q.key).cat !== "river"), 2)].slice(0, 2)
         .map(q => Object.assign(q, {key: "ter:" + q.key, kind: "choice"}));
       const inds = QUIZ_TYPES.industry.make(codes, null).map(q => Object.assign(q, {cat: industryOf(q.key).cat, key: "ind:" + q.key, kind: "tap"}));
-      const agri = pick(inds.filter(q => ["yasai", "farm", "fruit", "veg", "chiku", "sea"].includes(q.cat)), 2), make = pick(inds.filter(q => ["maker", "semi", "craft"].includes(q.cat)), 2);
+      const agri = pick(inds.filter(q => ["yasai", "farm", "fruit", "veg", "chiku", "sea", "toku"].includes(q.cat)), 2), make = pick(inds.filter(q => ["maker", "semi", "craft"].includes(q.cat)), 2);
       return [...cap, ...ter, ...agri, ...make];
     }
   },
@@ -823,6 +823,7 @@ const INDUSTRY_CATS = {
   veg:   {name:"ふえた野菜", ask: w => w},
   chiku: {name:"畜産", ask: w => w},
   sea:   {name:"林業・水産業", ask: w => w},
+  toku:  {name:"気候・地形と農業", ask: w => w},
   maker: {name:"工業地帯・地場産業", ask: w => w},
   city:  {name:"工業都市", ask: w => w},
   semi:  {name:"半導体", ask: w => w},
@@ -976,6 +977,25 @@ const INDUSTRY = [
   {id:"nori", cat:"sea", word:"<em>のり</em>の養殖が全国一の都道府県は？", kana:"", pref:41,
    note:"（出題停止中）佐賀県・兵庫県などが上位で、年や指標（収獲量・共販枚数）によって1位が入れかわる可能性がある。最新の都道府県別統計を確認できなかった。",
    basis:"のり類の養殖収獲量", year:"未確認", source:"水産庁「ノリ養殖をめぐる情勢について」（令和7年6月）", url:"https://www.jfa.maff.go.jp/j/saibai/attach/pdf/norimeguji-6.pdf", status:"stop"},
+  // ---- 気候・地形と農業（促成栽培・抑制栽培・扇状地など。入試の定番） ----
+  {id:"sokusei_miyazaki", cat:"toku", word:"冬でも温暖な気候を生かし、ピーマンやきゅうりの<em>促成栽培</em>がさかんな九州地方の都道府県は？", kana:"そくせいさいばい", pref:45,
+   note:"宮崎県。ビニールハウスを使って出荷の時期を早めるのが促成栽培。ひっかけ注意：宮崎平野は九州、高知平野は四国！",
+   basis:"気候・地形を生かした農業・水産業", year:"―", source:"中学校社会（地理）の教科書・入試問題でよく出る日本の農業・水産業の特色", url:"", status:"ok"},
+  {id:"sokusei_kochi", cat:"toku", word:"ビニールハウスを使った、なすの<em>促成栽培</em>で有名な四国地方の都道府県は？", kana:"そくせいさいばい", pref:39,
+   note:"高知県。暖流の黒潮の影響で冬でもあたたかい高知平野で行われる。宮崎県とセットで入試に頻出！",
+   basis:"気候・地形を生かした農業・水産業", year:"―", source:"中学校社会（地理）の教科書・入試問題でよく出る日本の農業・水産業の特色", url:"", status:"ok"},
+  {id:"yokusei", cat:"toku", word:"夏でもすずしい高原（野辺山原など）を生かし、レタスの<em>抑制栽培</em>がさかんな都道府県は？", kana:"よくせいさいばい", pref:20,
+   note:"長野県。出荷の時期を遅らせて、ほかの産地が少ない夏に出荷するのが抑制栽培。ひっかけ注意：促成（早める）と抑制（遅らせる）を逆に覚えがち！",
+   basis:"気候・地形を生かした農業・水産業", year:"―", source:"中学校社会（地理）の教科書・入試問題でよく出る日本の農業・水産業の特色", url:"", status:"ok"},
+  {id:"senjochi", cat:"toku", word:"盆地に広がる<em>扇状地</em>の水はけのよさを生かし、ぶどうやももの栽培がさかんな都道府県は？", kana:"せんじょうち", pref:19,
+   note:"山梨県。甲府盆地の扇状地は果樹園にぴったり。ひっかけ注意：扇状地は果樹園、三角州は水田とセットで覚えよう！",
+   basis:"気候・地形を生かした農業・水産業", year:"―", source:"中学校社会（地理）の教科書・入試問題でよく出る日本の農業・水産業の特色", url:"", status:"ok"},
+  {id:"rias", cat:"toku", word:"<em>リアス海岸</em>（三陸海岸）が長く続き、わかめなどの養殖がさかんな、東北地方でいちばん面積が大きい都道府県は？", kana:"りあすかいがん", pref:3,
+   note:"岩手県。波がおだやかな湾は養殖に向く一方、津波が高くなりやすい特徴もある。三陸海岸は宮城県にも続き、宮城県もかき・わかめの養殖がさかん。",
+   basis:"気候・地形を生かした農業・水産業", year:"―", source:"中学校社会（地理）の教科書・入試問題でよく出る日本の農業・水産業の特色", url:"", status:"ok"},
+  {id:"shirasu", cat:"toku", word:"火山灰が積もった<em>シラス台地</em>で、さつまいもや豚・肉牛の飼育がさかんな都道府県は？", kana:"しらすだいち", pref:46,
+   note:"鹿児島県。シラス台地は水はけがよすぎて稲作に向かないため、畑作と畜産が発達した。",
+   basis:"気候・地形を生かした農業・水産業", year:"―", source:"中学校社会（地理）の教科書・入試問題でよく出る日本の農業・水産業の特色", url:"", status:"ok"},
   // ---- 工業地帯・地場産業 ----
   {id:"output", cat:"maker", word:"<em>製造品出荷額</em>が全国一の都道府県は？", kana:"せいぞうひんしゅっかがく", pref:23,
    note:"愛知県（全国の約14.5％で46年連続の全国一）。2位は大阪府、3位は静岡県。",
@@ -1601,8 +1621,8 @@ const COURSES = [
           "雨温図は気象庁の平年値（1991〜2020年）。気候区分の地図は、その気候の代表的な都道府県に色をつけたもの"]},
   {id:"industry", name:"農林水産業・工業", master:"産業マスター", from:"g5", ready:true, stages:true, unlock:{course:"terrain", need:"complete"},
    stageList:Object.entries(INDUSTRY_CATS).map(([id, c]) => ({id, cat:id, name:c.name, codes:range(1,47)})),
-   rules:[`5ステージ（全${industryLive().length}問）。収穫量などが全国一の都道府県や、工業地域・伝統工芸品の場所を地図でタップ`, "ステージ👑：そのステージをヒントなしで全問正解",
-          "👑産業マスター：5ステージすべて👑", "完了：5ステージすべてを最後まで解く",
+   rules:[`${Object.keys(INDUSTRY_CATS).length}ステージ（全${industryLive().length}問）。収穫量などが全国一の都道府県や、工業地域・伝統工芸品の場所を地図でタップ`, "ステージ👑：そのステージをヒントなしで全問正解",
+          "👑産業マスター：すべてのステージで👑", "完了：すべてのステージを最後まで解く",
           "順位は国や県の統計で確認したもの。解説に統計の年を書いている"]},
   {id:"no1", name:"No.1の県", master:"No.1の県マスター", from:"g5", ready:true, stages:true,
    stageList:[...NO1_PREFS.map(p => ({id:"p" + p.code, name:byCode(p.code).name, codes:[p.code]})), {id:"all", name:"ぜんぶ", codes:NO1_PREFS.map(p => p.code)}],
