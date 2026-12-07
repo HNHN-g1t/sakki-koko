@@ -1256,6 +1256,14 @@ function placeQFace(qEl) {
     const right = f.getBoundingClientRect().left + img.offsetLeft + img.offsetWidth, lim = qEl.getBoundingClientRect().right;
     // はみ出すときは左へずらす。ずらすと問題文の終わり（？など）に重なるので、そのときは顔を1行ぶん上へ上げて文字を隠さない（2026-11-22）
     if (right > lim) { f.style.left = `${lim - right}px`; if (right - lim > 4) f.style.transform = "translateY(-1.05em)"; }
+    // 問題文が2行以上のときは、顔の頭が上の行の文字にかぶるので、問題のウインドウの右上に置き、頭をウインドウの上へ出す（2026-12-07）
+    const qr = qEl.getBoundingClientRect(), fsz = parseFloat(getComputedStyle(qEl).fontSize) || 28;
+    if (qr.height > fsz * 2.2) {
+      f.style.left = "0px"; f.style.transform = "";
+      const fr = f.getBoundingClientRect(), ir = {right: fr.left + img.offsetLeft + img.offsetWidth, bottom: fr.top + img.offsetTop + img.offsetHeight};   // 出てくるときの拡大の途中でも、もとの大きさで測る
+      f.style.left = `${lim - ir.right}px`;
+      f.style.transform = `translateY(${(qr.top - fsz * 0.15 - ir.bottom).toFixed(1)}px)`;
+    }
   };
   fit(); if (!img.complete) img.addEventListener("load", fit, {once: true});
 }
