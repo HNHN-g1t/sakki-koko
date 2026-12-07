@@ -154,7 +154,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:4
 .rotface img{display:block;width:100%;height:100%}
 /* 全国の挑戦：ピンチで拡大できることを教える。指を広げる手の絵＋「かくだい」（点滅は、ぼかさず・透けさせず、パッと消えてパッと出る）。
    ある程度拡大したら消し、最初の大きさまで戻したらまた出す（pinchGuide） */
-.pinchg{position:absolute;right:calc(var(--s16) + env(safe-area-inset-right,0px));bottom:calc(var(--r-sheet) + var(--s32) + var(--s8) + 64px + var(--s16));
+.pinchg{position:absolute;right:calc(var(--s16) - 6px + env(safe-area-inset-right,0px));top:calc(var(--s16) + 64px + var(--s16));
   width:76px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:2}
 .pinchg[hidden]{display:none}
 .pinchg svg{width:72px;height:69px;overflow:visible}
@@ -274,12 +274,12 @@ svg:not(.explore) .region-line{display:none}
 .tag rect{fill:var(--ng)}
 
 /* 目ボタン：墨の丸に黄色の目。押している間は黄色の丸に墨の目で4px沈む */
-.eye{position:absolute;right:calc(var(--s16) + env(safe-area-inset-right,0px));bottom:calc(var(--r-sheet) + var(--s32) + var(--s8));width:64px;height:64px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--on-brand);color:var(--brand);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:none;padding:0}
+.eye{position:absolute;right:calc(var(--s16) + env(safe-area-inset-right,0px));top:var(--s16);width:64px;height:64px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--on-brand);color:var(--brand);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:none;padding:0}
 .eye svg{width:34px;height:34px}
 /* 「おしてる間だけ」は押している間だけ、ボタンの上に出す */
 .eye.on .cap{display:block}
 .eye.on{background:var(--brand);color:var(--on-brand);transform:translateY(4px);box-shadow:none}
-.eye .cap{display:none;position:absolute;right:0;bottom:calc(100% + 8px);font-size:var(--fs12);font-weight:700;color:var(--ink);white-space:nowrap;background:var(--paper);border:1.5px solid var(--ink);padding:1px var(--s8);border-radius:var(--r-pill)}
+.eye .cap{display:none;position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);font-size:var(--fs12);font-weight:700;color:var(--ink);white-space:nowrap;background:var(--paper);border:1.5px solid var(--ink);padding:1px var(--s8);border-radius:var(--r-pill)}
 .combo{position:absolute;left:50%;top:var(--s16);transform:translateX(-50%);font-family:var(--display);font-size:var(--fs20);color:var(--on-brand);background:var(--brand);border:var(--bw) solid var(--on-brand);padding:var(--s4) var(--s16);border-radius:var(--r-pill);pointer-events:none}
 .combo.pop{animation:pop .3s ease-out 1}
 /* 雨温図の札：地図の上に出す。棒＝降水量（川の青）、折れ線＝平均気温（赤） */
@@ -1994,14 +1994,14 @@ function setView(x, y, w) {
   view = {x, y, w, h: w * b.h / b.w}; apply();
 }
 let fitToken = 0;
-// 範囲 bb を画面に合わせたときの表示（右下の目ボタンにかからないよう、下を少しあけて合わせる）
+// 範囲 bb を画面に合わせたときの表示（右上の目ボタンにかからないよう、上を少しあけて合わせる。目は手がふれにくい右上へ移した 2026-12-07）
 function fitTarget(bb) {
   const b = box(), R = Math.min(40, b.h * 0.1), ar = b.w / (b.h - R), pad = 0.06;
   let w = bb[2]-bb[0], h = bb[3]-bb[1];
   w *= 1+pad*2; h *= 1+pad*2;
   if (w / h < ar) w = h * ar;
   const cx = (bb[0]+bb[2])/2, cy = (bb[1]+bb[3])/2, Hfree = w / ar;
-  return {x: cx - w/2, y: cy - Hfree/2, w};
+  return {x: cx - w/2, y: cy - Hfree/2 - R * w / b.w, w};
 }
 let fitBaseW = 0;   // アプリが最後に合わせた表示の幅（ピンチの案内の基準）
 function fitBox(bb, animate=true) {
