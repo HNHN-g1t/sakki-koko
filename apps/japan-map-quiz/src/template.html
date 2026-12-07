@@ -763,7 +763,9 @@ const QUIZ_TYPES = {
   history: {
     title: "歴史の場所", kind: "choice",
     // 時代ステージ（area.cat）の場所を出題。ピンクの光る印の場所が何かを4択。選択肢は同じ種類から（足りなければほかの種類から）
-    make: (codes, area) => HISTORY.filter(h => !area || !area.cat || h.era === area.cat).map(h => {
+    // 「幕末の開港地・戦場」ステージ（area.cat "tap"）だけは、問題文の場所がある都道府県を地図でタップ（kind "tap"）
+    make: (codes, area) => area && area.cat === "tap" ? HIST_TAP.map(h => ({ key: "tap:" + h.id, kind: "tap", prefs: [h.pref], text: phraseBreak(h.text), sub: h.kana, answers: [h.pref], explain: h.note })) :
+      HISTORY.filter(h => !area || !area.cat || h.era === area.cat).map(h => {
       const same = shuffle(HISTORY.filter(o => o.id !== h.id && o.kind === h.kind)), other = shuffle(HISTORY.filter(o => o.id !== h.id && o.kind !== h.kind));
       const pool = [...same, ...other].slice(0, 3);
       return { key: h.id, prefs: [h.pref], focus: h.pref, pinLL: h.ll, sub: "", choices: [[h.name, h.kana], ...pool.map(o => [o.name, o.kana])], correct: h.name,
@@ -1171,6 +1173,16 @@ const industryName = f => (f.word.match(/<em>(.*?)<\/em>/) || [0, f.word])[1];  
 const HISTORY_ERAS = {
   ancient: "旧石器〜古墳", nara: "飛鳥・奈良", heian: "平安", kamakura: "鎌倉・室町", sengoku: "戦国・安土桃山", edo: "江戸", modern: "明治〜昭和",
 };
+// 幕末の開港地・歴史の戦場（場所がある都道府県を地図でタップ）。[id, 問題文, よみ, 都道府県コード, 解説]
+const HIST_TAP = [
+  ["shimoda", "1854年の<em>日米和親条約</em>で最初に開港した<em>下田</em>がある都道府県は？", "しもだ", 22, "静岡県。ひっかけ注意！下田と函館を開いたのは日米和親条約。のちの日米修好通商条約の5港と区別しよう！"],
+  ["hakodate", "日⁠米⁠和⁠親⁠条⁠約でも<wbr>日⁠米⁠修⁠好⁠通⁠商⁠条⁠約でも<wbr>開港地に選ばれた<em>函館</em>がある都道府県は？", "はこだて", 1, "北海道。ペリーの来航後、アメリカの捕鯨船に薪や水を補給する港として開かれた。"],
+  ["yokohama", "日米修好通商条約で開港し、生糸の輸出港として大きく発展した<em>横浜</em>がある都道府県は？", "よこはま", 14, "神奈川県。通商条約の5港（函館・新潟・横浜・神戸・長崎）のなかでも最大の貿易港になった。"],
+  ["kobe", "日⁠米⁠修⁠好⁠通⁠商⁠条⁠約で<wbr>開港した5⁠港のひとつ、<em>神戸（兵庫）</em>がある都道府県は？", "こうべ（ひょうご）", 28, "兵庫県。当時は「兵庫」の名で条約に記された。京都や大阪に近く、開港をめぐって幕末の政治が大きく動いた。"],
+  ["nagasaki", "江戸時代に鎖国の中の窓口<em>出島</em>があり、幕末にも開港した<em>長崎</em>がある都道府県は？", "でじま・ながさき", 42, "長崎県。江戸時代はオランダ・清との貿易の窓口（オランダ人は出島に住んだ）。幕末の5港にもふくまれる。"],
+  ["sekigahara", "1600年、徳川家康と石田三成が天下分け目の戦いをくり広げた<em>関ヶ原</em>がある都道府県は？", "せきがはら", 21, "岐阜県。この戦いに勝った徳川家康が、1603年に江戸幕府を開いた。今の県名で聞かれる超定番！"],
+  ["dannoura", "1185年、源義経の活躍で平氏がほろびた<em>壇ノ浦の戦い</em>の舞台となった都道府県は？", "だんのうらのたたかい", 35, "山口県。ひっかけ注意！九州のすぐ向かい、関門海峡の本州側（下関市）にある。"],
+].map(([id, text, kana, pref, note]) => ({id, text, kana, pref, note}));
 const HISTORY_KINDS = {
   // 問い方は短く（1行に入るように）
   battle: "光る場所で起きた<em>戦い</em>は？", capital: "光る場所の<em>政治の中心</em>は？", site: "光る場所の<em>遺跡・古墳</em>は？",
@@ -1631,8 +1643,8 @@ const COURSES = [
   {id:"feature", name:"県の特色", master:"県の特色マスター", from:"g5", ready:true, stages:true,
    rules:["県に寄せた地図で、その県にある伝統工芸品・工業都市・世界遺産・国宝・地形（島・半島・湖・盆地・火山・平野）を4択で続けて答える。地方ごとのステージ", "ステージ👑：そのステージをヒントなしで全問正解", "👑マスター：すべてのステージ👑"]},
   {id:"history", track:"history", name:"歴史の場所", master:"歴史の場所マスター", from:"g5", ready:true, stages:true,
-   stageList:Object.entries(HISTORY_ERAS).map(([id, name]) => ({id, cat:id, name, codes:range(1,47)})),
-   rules:[`時代ごとの${Object.keys(HISTORY_ERAS).length}ステージ（全${HISTORY.length}か所）。地図の光る場所が何かを4択で答える`, "ステージ👑：そのステージをヒントなしで全問正解",
+   stageList:[...Object.entries(HISTORY_ERAS).map(([id, name]) => ({id, cat:id, name, codes:range(1,47)})), {id:"tap", cat:"tap", name:"開港地・戦場", codes:range(1,47)}],
+   rules:[`時代ごとの${Object.keys(HISTORY_ERAS).length}ステージ（全${HISTORY.length}か所）。地図の光る場所が何かを4択で答える`, `開港地・戦場（幕末の開港地と歴史の戦場、${HIST_TAP.length}問）は、その場所がある都道府県を地図でタップ`, "ステージ👑：そのステージをヒントなしで全問正解",
           "👑マスター：すべてのステージ👑", "完了：すべてのステージを最後まで解く"]},
   {id:"order", track:"history", name:"年代ならべかえ", master:"年代ならべかえマスター", from:"g5", ready:true, stages:true,
    stageList:ORDER_STAGES.map(st => ({id:st.id, cat:st.id, name:st.name, codes:range(1,47)})),

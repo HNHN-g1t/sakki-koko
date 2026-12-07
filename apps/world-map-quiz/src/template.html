@@ -862,11 +862,37 @@ const QUIZ_TYPES = {
         text: HISTORY_KINDS[h.kind], explain: h.note };
     })
   },
+  theme: {
+    title: "テーマで国タップ", kind: "tap",
+    // テーマ（資源・貿易／気候・赤道・本初子午線）の問題文に合う国を地図でタップ。問題文は「、」のあとで改行してよい
+    make: (codes, area) => THEME_TAP.filter(t => !area || !area.cat || t.stage === area.cat).map(t => ({ key: `th:${t.stage}:${t.iso}`, prefs: [CODE[t.iso]],
+      text: themeBreak(t.text), sub: "", answers: [CODE[t.iso]], explain: t.note }))
+  },
   weak: {
     title: "苦手だけドリル", kind: "choice",
     make: () => weakQs()
   },
 };
+
+// 問題文の改行：「の・を・が・は・で・、」のあとと「（」の前でだけ改行する（日本地図ドリルの phraseBreak と同じ考え方）。ことばの中では折らない
+const themeBreak = html => `<span class="kb">${html.split(/(<[^>]+>)/).map(t => t.startsWith("<") ? t : wjSpan(kinsoku(t).replace(/([のをがはで、])(?=[^？！。、）」も])/g, "$1<wbr>").replace(/（/g, "<wbr>（").split("<wbr>").map(seg => seg.length > 1 ? "\u2060" + [...seg].join("\u2060") : seg).join("<wbr>"))).join("")}</span>`;
+/* ---------- テーマで国タップ（問題文に合う国を地図でタップ）。[ステージ, ISO, 問題文, 解説] ---------- */
+const THEME_STAGES = {res: "資源・貿易", clim: "気候・赤道"};   // 札に収まる短い名前（資源・貿易の主要国／気候帯・赤道・本初子午線が通る国）
+const THEME_TAP = [
+  ["res", "AUS", "日本が<em>鉄鉱石</em>や<em>石炭</em>を多く輸入している、南半球の資源大国は？", "オーストラリア。露天掘りという方法で効率よく採掘している。ひっかけ注意：首都はシドニーではなくキャンベラ！"],
+  // 原油の輸入先はアラブ首長国連邦（同じくペルシャ湾に面する）と1位を争うので、答えが1つに決まるよう「アラビア半島の大部分」で聞く
+  ["res", "SAU", "アラビア半島の大部分をしめ、日本が<em>原油</em>を多く輸入している中東の国は？", "サウジアラビア。日本は原油の9割以上を中東（サウジアラビアやアラブ首長国連邦など）から輸入している。"],
+  ["res", "BRA", "<em>コーヒー豆</em>の生産量が世界1位で、鉄鉱石や大豆の輸出もさかんな南アメリカの国は？", "ブラジル。ひっかけ注意：首都はリオデジャネイロではなく、内陸の計画都市「ブラジリア」！"],
+  ["res", "GHA", "日本がチョコレートの原料<em>カカオ豆</em>を多く輸入している、西アフリカの国は？", "ガーナ。特定の農産物や鉱産資源の輸出にたよる経済を「モノカルチャー経済」という。入試の重要用語！"],
+  ["res", "CHL", "<em>銅</em>（銅鉱石）の生産量が世界1位で、南北に細長い南アメリカの国は？", "チリ。日本への銅鉱石やサーモン、ワインの輸出もさかん。アンデス山脈の西側に細長くのびているのが目印！"],
+  ["res", "CHN", "日本にとって<wbr>輸出・輸入ともに<wbr>最大級の<em>貿易相手国</em>となっている<wbr>アジアの国は？", "中国。日本は衣類や、パソコン・スマートフォンなどの機械類を多く輸入している。"],
+  ["clim", "GBR", "経度0度の<em>本初子午線</em>が通るヨーロッパの島国は？", "イギリス。ロンドンのグリニッジ天文台が基準。時差の計算では、ここから経度15度ごとに1時間ずれる。"],
+  ["clim", "ITA", "夏に乾燥して冬に雨が降る<em>地中海性気候</em>で、オリーブやぶどうの栽培がさかんな長靴の形の国は？", "イタリア。雨温図で「夏の降水量がガクッと少ない」のが地中海性気候のサイン！"],
+  ["clim", "IDN", "赤道が通り、1年中高温多雨の<em>熱帯雨林気候</em>が広がる東南アジアの島国は？", "インドネシア。雨温図では「気温が1年中25℃以上でほぼ横ばい、雨も多い」形になる。"],
+  ["clim", "FRA", "暖流と偏西風の影響で高緯度でも温暖な<em>西岸海洋性気候</em>が広がり、小麦の栽培がさかんなヨーロッパの国は？", "フランス。ひっかけ注意：パリは北海道より緯度が高いのに、北大西洋海流と偏西風のおかげで冬でもあまり寒くならない！"],
+  ["clim", "BRA", "<em>赤道</em>が通り、流域に世界最大級の熱帯雨林が広がるアマゾン川がある南アメリカの国は？", "ブラジル。国土の多くが南半球にあるため、南部の都市は日本と夏・冬が逆になる。"],
+  ["clim", "EGY", "国土の多くが<em>乾燥帯</em>（砂漠気候）で、ナイル川ぞいに人口や農地が集中するアフリカの国は？", "エジプト。雨がほとんど降らず、日干しれんがの家が見られる。ナイル川のように、雨の多い地域から流れてくる川を「外来河川」という。"],
+].map(([stage, iso, text, note]) => ({stage, iso, text, note}));
 
 const COURSES = [
   {id:"continent", name:"大陸と州", master:"大陸と州マスター", from:"g4", ready:true, stages:true,
@@ -875,6 +901,8 @@ const COURSES = [
   {id:"capital", name:"首都", master:"首都マスター", from:"g4", ready:true, stages:true, stageList:AREAS.filter(a => !a.wide)},
   {id:"terrain", name:"山脈・川", master:"地形マスター", from:"g4", ready:true, stages:true,
    stageList:[{id:"mount", cat:"mount", name:"山脈・砂漠・草原", codes:ALL}, {id:"river", cat:"river", name:"川", codes:ALL}]},
+  {id:"theme", name:"テーマで国タップ", master:"テーママスター", from:"g4", ready:true, stages:true,
+   stageList:Object.entries(THEME_STAGES).map(([id, name]) => ({id, cat:id, name, codes:ALL}))},
   {id:"history", track:"history", name:"世界の歴史の場所", master:"世界の歴史マスター", from:"g4", ready:true, stages:true,
    stageList:Object.entries(HISTORY_ERAS).map(([id, name]) => ({id, cat:id, name, codes:ALL}))},
 ];

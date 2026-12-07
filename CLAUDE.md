@@ -57,6 +57,7 @@ main に push すると、Vercel（`vercel.json`）と GitHub Actions（`.github
 - 地図のつなぎ目（西経30度）は、template.html の `.seam`（海の色へのぼかしの帯）で切り口の縦の線を隠す。拡大してつなぎ目の近くを見ているときだけ、左右のはしにワープの三角（`#warpE`・`#warpW`）が出る
 - 国名は `paths.json` の `l`（国の中でふちからいちばん遠い点）に置く。`lr` はその点から左右上下のふちまでの長さで、国名が収まらないときは template.html の `LEADER` の向きに国名を出して引き出し線を引く（表にない国は上）。名前を置く点が画面の外にある国は、名前を出さない（`.oob`）。国を足したら、各州の画面で国名が重ならないか見る
 - 地形コースの形 `data/terrain.json` は `tools/build_terrain.py` で作る（Natural Earth 1:50m の ne_50m_geography_regions_polys と ne_50m_rivers_lake_centerlines の geojson を引数にわたす。github.com/nvkelso/natural-earth-vector の geojson/）。山脈・砂漠・草原＝ピンクの面（ふちをぼかす）、川＝青い線（中学受験編と同じ）。地形を足したら build_terrain.py の AREAS・RIVERS にも足す
+- 世界地図の「テーマで国タップ」コースは template.html の THEME_STAGES・THEME_TAP（問題文は themeBreak で改行の位置を決める）。日本地図の歴史の場所コースの「開港地・戦場」ステージは HIST_TAP（このステージだけ問題ごとに kind "tap"）
 - 世界地図の問題（国・首都・地形・歴史の場所）は template.html の QC_RAW・CONTINENTS・TERRAIN・HISTORY。首都・歴史の印は、その国の形の内側にあるかを確認テストで見る（海に落ちたものは陸へ少し寄せて、理由をコメントに書く）
 - 公民の図 `data/paths.json` は `tools/build_figs.py` で作る（6つの図。機関＝node、矢印＝arrow。矢印の名前は矢印の向きにそって置く）。問題は template.html の CQ_RAW と ARROW_NOTES。機関・矢印の名前はいつも出す（ユーザーの希望。PC の横長の画面でも）。「光る矢印のはたらきは？」の問題だけ、答えるまで矢印の名前を隠す（`.ask-arrow`）。目のボタンはどの問題でも出し、押している間は箱の中に `NODE_HINTS` のはたらき（10字まで）を出す。目のボタンは図の左上、かくだいの案内はその下（図は上をあけて合わせる）。問題の光る矢印は `arrowShine` で白いキラッを横切らせる。正解の顔はいつも問題文の最後（？の右）
 
