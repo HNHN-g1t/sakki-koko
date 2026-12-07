@@ -269,7 +269,7 @@ svg:not(.explore) .region-line{display:none}
 .silo.show-labels .pref:not(.sel){visibility:visible;fill:var(--paper);stroke:var(--muted)}
 .show-labels .labels{opacity:1}
 .labels text{font-family:var(--body);font-weight:700;fill:var(--ink);stroke:var(--cream);stroke-width:3px;paint-order:stroke;vector-effect:non-scaling-stroke;text-anchor:middle;dominant-baseline:central}
-.labels text.off,.leads path.off{display:none}
+.labels text.off,.labels text.oob,.leads path.off{display:none}
 .leads path,.tag path.lead{fill:none;stroke:var(--ink);stroke-width:1.6px;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .tag{pointer-events:none}
 .tag text{font-family:var(--body);font-weight:700;fill:var(--on-strong);text-anchor:middle;dominant-baseline:central}
@@ -1150,6 +1150,10 @@ function labelPos(code, fs, text, w, h, force = false, flip = false) {
 function layoutLabels(fs) {
   PREFS.forEach(p => {
     const t = labelEl[p.code]; if (!t.textContent) return;
+    // 国の中の点（名前を置く点）が画面の外にある国は、名前を出さない（画面のはしに寄せて集めると、どの国かわからなくなる。2026-12-07）
+    const o = PATHS.find(x => x.c === p.code), out = !o || o.l[0] < view.x || o.l[0] > view.x + view.w || o.l[1] < view.y || o.l[1] > view.y + view.h;
+    t.classList.toggle("oob", out);
+    if (out) { if (leadEl[p.code]) leadEl[p.code].style.display = "none"; return; }
     const pos = labelPos(p.code, fs, t.textContent);
     t.setAttribute("x", pos.x.toFixed(1)); t.setAttribute("y", pos.y.toFixed(1));
     let l = leadEl[p.code];
